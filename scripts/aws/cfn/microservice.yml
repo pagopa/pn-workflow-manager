@@ -486,7 +486,22 @@ Parameters:
     Type: String
     Description: 'InformalPaymentsEvent queue age alarm ARN'
 
+  EnableCdcEsmLagAlarms:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+  CdcEsmLagThresholdMillis:
+    Type: Number
+    Default: 3600000
+  CdcEsmLagPeriodSeconds:
+    Type: Number
+    Default: 60
+  CdcEsmLagEvaluationPeriods:
+    Type: Number
+    Default: 30
+
 Conditions:
+  CreateCdcEsmLagAlarms: !Equals [!Ref EnableCdcEsmLagAlarms, 'true']
   UseExternalChannelMock: !Equals [ !Ref ExternalChannelBaseUrl, "Mock" ]
 
 Resources:
@@ -1158,6 +1173,20 @@ Resources:
             Resource: !Sub arn:aws:s3:::${ESMKinesisFailureNotificationsBucketName}/*
 
   # CDC to Stream Event Manager
+  CampaignEventsCollectorKinesisLagAlarm:
+    Type: AWS::CloudFormation::Stack
+    Condition: CreateCdcEsmLagAlarms
+    Properties:
+      TemplateURL: !Sub "${TemplateBucketBaseUrl}/fragments/esm-alarm.yaml"
+      Parameters:
+        AlarmName: !Sub "${ProjectName}-CampaignEventsCollectorLambda-Mapping-IteratorAge-Alarm"
+        AlarmSNSTopicArn: !Ref AlarmSNSTopicArn
+        EventSourceMappingUUID: !Ref CampaignEventsCollectorLambdaKinesisSource
+        LagThresholdMillis: !Ref CdcEsmLagThresholdMillis
+        PeriodSeconds: !Ref CdcEsmLagPeriodSeconds
+        EvaluationPeriods: !Ref CdcEsmLagEvaluationPeriods
+        TreatMissingData: notBreaching
+
   CampaignEventsCollectorLambdaKinesisSource:
     Type: AWS::Lambda::EventSourceMapping
     DependsOn: CampaignEventsCollectorLambdaPolicy
