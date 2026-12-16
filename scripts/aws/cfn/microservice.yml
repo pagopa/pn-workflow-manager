@@ -292,14 +292,6 @@ Parameters:
     Type: String
     Description: 'pn-workflow-manager inputs queue age alarm ARN'
 
-  CampaignsTableName:
-    Type: String
-    Description: "Campaigns table name"
-
-  CampaignsTableArn:
-    Type: String
-    Description: "ARN of dynamodb table containing campaigns"
-
   ActionQueueDetailType:
     Type: CommaDelimitedList
     Description: 'List of action detail type to accept in event bridge rule'
@@ -537,11 +529,11 @@ Resources:
         ContainerEnvEntry17: !Sub 'PN_WORKFLOWMANAGER_TOPICS_SAFESTORAGEEVENTS=${SafeStorageToWorkflowManagerQueueName}'
         ContainerEnvEntry18: !Sub 'PN_WORKFLOWMANAGER_TOPICS_INFORMALQUEUE=${WorkflowManagerInputsQueueName}'
         ContainerEnvEntry19: !Sub 'PN_WORKFLOWMANAGER_DAO_CAMPAIGNSTATISTICSTABLENAME=${CampaignStatisticsTableName}'
-        ContainerEnvEntry20: !Sub 'PN_WORKFLOWMANAGER_CAMPAIGNS_TABLE_NAME=${CampaignsTableName}'
-        ContainerEnvEntry21: !Sub 'PN_WORKFLOWMANAGER_USERATTRIBUTESBASEURL=http://${ApplicationLoadBalancerDomain}:8080'
-        ContainerEnvEntry22: !Sub 'PN_WORKFLOWMANAGER_NATIONALREGISTRIESBASEURL=http://${ApplicationLoadBalancerDomain}:8080'
-        ContainerEnvEntry23: !Sub 'PN_WORKFLOWMANAGER_TOPICS_NATIONALREGISTRIESTOWORKFLOWMANAGER=${NationalRegistries2WorkflowManagerQueueName}'
-        ContainerEnvEntry24: !Sub 'PN_WORKFLOWMANAGER_TOPICS_NOTICEPAYMENT=${InformalPaymentsEventQueueName}'
+        ContainerEnvEntry20: !Sub 'PN_WORKFLOWMANAGER_USERATTRIBUTESBASEURL=http://${ApplicationLoadBalancerDomain}:8080'
+        ContainerEnvEntry21: !Sub 'PN_WORKFLOWMANAGER_NATIONALREGISTRIESBASEURL=http://${ApplicationLoadBalancerDomain}:8080'
+        ContainerEnvEntry22: !Sub 'PN_WORKFLOWMANAGER_TOPICS_NATIONALREGISTRIESTOWORKFLOWMANAGER=${NationalRegistries2WorkflowManagerQueueName}'
+        ContainerEnvEntry23: !Sub 'PN_WORKFLOWMANAGER_TOPICS_NOTICEPAYMENT=${InformalPaymentsEventQueueName}'
+        ContainerEnvEntry24: !Sub 'PN_WORKFLOWMANAGER_CAMPAIGNBASEURL=http://${ApplicationLoadBalancerDomain}:8080'
         ApplicativeEnvFileChecksum: !Ref ApplicativeEnvFileChecksum
         MappedPaths: '/workflow-private/*'
         ECSClusterName: !Ref ECSClusterName
@@ -645,12 +637,6 @@ Resources:
             Resource:
               - !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/MVPCampaigns'
               - !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/config/workflow/search-digital-domicile'
-          - Effect: Allow
-            Action:
-              - "dynamodb:Scan"
-            Resource:
-              - !Sub ${CampaignsTableArn}
-
   EventBusEnqueueRole:
     Type: AWS::IAM::Role
     Properties:
