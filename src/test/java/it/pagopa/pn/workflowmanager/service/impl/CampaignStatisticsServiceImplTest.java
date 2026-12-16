@@ -1,13 +1,11 @@
 package it.pagopa.pn.workflowmanager.service.impl;
 
-import it.pagopa.pn.commons.db.campaign.CampaignProvider;
-import it.pagopa.pn.commons.db.campaign.entity.CampaignEntity;
-import it.pagopa.pn.commons.db.campaign.provider.CampaignServiceCachedProvider;
 import it.pagopa.pn.workflowmanager.exceptions.PnCampaignNotFoundException;
 import it.pagopa.pn.workflowmanager.exceptions.PnCampaignStatisticsNotFoundException;
 import it.pagopa.pn.workflowmanager.generated.openapi.server.v1.dto.CampaignStatisticsResponse;
 import it.pagopa.pn.workflowmanager.middleware.dao.dynamo.CampaignStatisticsEntityDao;
 import it.pagopa.pn.workflowmanager.middleware.dao.dynamo.entity.CampaignStatisticsEntity;
+import it.pagopa.pn.workflowmanager.middleware.externalclient.pnclient.campaign.PnCampaignClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,8 +17,14 @@ import java.util.Optional;
 
 import static it.pagopa.pn.workflowmanager.exceptions.WorkflowManagerExceptionCodes.ERROR_CODE_WORKFLOWMANAGER_CAMPAIGN_NOT_FOUND;
 import static it.pagopa.pn.workflowmanager.exceptions.WorkflowManagerExceptionCodes.ERROR_CODE_WORKFLOWMANAGER_CAMPAIGN_STATISTICS_NOT_FOUND;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class CampaignStatisticsServiceImplTest {
@@ -31,13 +35,13 @@ class CampaignStatisticsServiceImplTest {
     @Mock
     private CampaignStatisticsEntityDao dao;
     @Mock
-    private CampaignProvider campaignServiceCachedProvider;
+    private PnCampaignClient pnCampaignClient;
 
     private CampaignStatisticsServiceImpl service;
 
     @BeforeEach
     void setup() {
-        service = new CampaignStatisticsServiceImpl(dao, campaignServiceCachedProvider);
+        service = new CampaignStatisticsServiceImpl(dao, pnCampaignClient);
     }
 
     @Test
@@ -63,7 +67,7 @@ class CampaignStatisticsServiceImplTest {
         assertEquals(5, response.getStats().getViewedCount());
         verify(dao).get(SENDER_ID, CAMPAIGN_ID);
         verifyNoMoreInteractions(dao);
-        verifyNoInteractions(campaignServiceCachedProvider);
+        verifyNoInteractions(pnCampaignClient);
     }
 
     @Test
@@ -80,14 +84,14 @@ class CampaignStatisticsServiceImplTest {
         assertEquals(0, response.getStats().getTotalCount());
         assertEquals(0, response.getStats().getViewedCount());
         assertNull(response.getLastCompletedTimestamp());
-        verifyNoInteractions(campaignServiceCachedProvider);
+        verifyNoInteractions(pnCampaignClient);
     }
 
     @Test
     void getCampaignStatisticsNotFoundWhenCampaignExists() {
         when(dao.get(SENDER_ID, CAMPAIGN_ID)).thenReturn(Optional.empty());
-        when(campaignServiceCachedProvider.getByCampaignIdAndSenderId(CAMPAIGN_ID, SENDER_ID))
-                .thenReturn(CampaignEntity.builder().campaignId(CAMPAIGN_ID).senderId(SENDER_ID).build());
+        when(pnCampaignClient.getCampaign(CAMPAIGN_ID, SENDER_ID))
+                .thenReturn(it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign.builder().campaignId(CAMPAIGN_ID).senderId(SENDER_ID).build());
 
         PnCampaignStatisticsNotFoundException exception = assertThrows(
                 PnCampaignStatisticsNotFoundException.class,
@@ -97,16 +101,16 @@ class CampaignStatisticsServiceImplTest {
         assertEquals("Campaign statistics not found", exception.getProblem().getTitle());
         assertEquals(ERROR_CODE_WORKFLOWMANAGER_CAMPAIGN_STATISTICS_NOT_FOUND,
                 exception.getProblem().getErrors().getFirst().getCode());
-        verify(campaignServiceCachedProvider).getByCampaignIdAndSenderId(CAMPAIGN_ID, SENDER_ID);
+        verify(pnCampaignClient).getCampaign(CAMPAIGN_ID, SENDER_ID);
         verify(dao).get(SENDER_ID, CAMPAIGN_ID);
         verifyNoMoreInteractions(dao);
     }
 
     @Test
-    void getCampaignStatisticsNotFoundWhenProviderReturnsNull() {
+    void getCampaignStatisticsNotFoundWhenCampaignDoesNotExist() {
         when(dao.get(SENDER_ID, CAMPAIGN_ID)).thenReturn(Optional.empty());
-        when(campaignServiceCachedProvider.getByCampaignIdAndSenderId(CAMPAIGN_ID, SENDER_ID))
-                .thenReturn(null);
+        when(pnCampaignClient.getCampaign(CAMPAIGN_ID, SENDER_ID))
+                .thenThrow(new PnCampaignNotFoundException("Campaign with id: " + CAMPAIGN_ID + " Not Found"));
 
         PnCampaignNotFoundException exception = assertThrows(PnCampaignNotFoundException.class,
                 () -> service.getCampaignStatistics(SENDER_ID, CAMPAIGN_ID));
@@ -114,21 +118,7 @@ class CampaignStatisticsServiceImplTest {
         assertEquals(404, exception.getProblem().getStatus());
         assertEquals(ERROR_CODE_WORKFLOWMANAGER_CAMPAIGN_NOT_FOUND,
                 exception.getProblem().getErrors().getFirst().getCode());
-        verify(campaignServiceCachedProvider).getByCampaignIdAndSenderId(CAMPAIGN_ID, SENDER_ID);
-    }
-
-    @Test
-    void getCampaignStatisticsPropagatesProviderNotFound() {
-        var expected = new it.pagopa.pn.commons.exceptions.PnCampaignNotFoundException("Campaign not found");
-        when(dao.get(SENDER_ID, CAMPAIGN_ID)).thenReturn(Optional.empty());
-        when(campaignServiceCachedProvider.getByCampaignIdAndSenderId(CAMPAIGN_ID, SENDER_ID))
-                .thenThrow(expected);
-
-        var exception = assertThrows(it.pagopa.pn.commons.exceptions.PnCampaignNotFoundException.class,
-                () -> service.getCampaignStatistics(SENDER_ID, CAMPAIGN_ID));
-
-        assertSame(expected, exception);
-        assertEquals(404, exception.getProblem().getStatus());
+        verify(pnCampaignClient).getCampaign(CAMPAIGN_ID, SENDER_ID);
     }
 
     @Test
@@ -140,15 +130,14 @@ class CampaignStatisticsServiceImplTest {
                 () -> service.getCampaignStatistics(SENDER_ID, CAMPAIGN_ID));
 
         assertSame(expected, exception);
-        verifyNoInteractions(campaignServiceCachedProvider);
+        verifyNoInteractions(pnCampaignClient);
     }
 
     @Test
-    void getCampaignStatisticsPropagatesProviderFailure() {
+    void getCampaignStatisticsPropagatesCampaignClientFailure() {
         RuntimeException expected = new IllegalStateException("Campaign lookup failed");
         when(dao.get(SENDER_ID, CAMPAIGN_ID)).thenReturn(Optional.empty());
-        when(campaignServiceCachedProvider.getByCampaignIdAndSenderId(CAMPAIGN_ID, SENDER_ID))
-                .thenThrow(expected);
+        when(pnCampaignClient.getCampaign(CAMPAIGN_ID, SENDER_ID)).thenThrow(expected);
 
         RuntimeException exception = assertThrows(IllegalStateException.class,
                 () -> service.getCampaignStatistics(SENDER_ID, CAMPAIGN_ID));
