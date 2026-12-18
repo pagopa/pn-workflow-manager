@@ -1,10 +1,11 @@
 package it.pagopa.pn.workflowmanager.config;
 
-import it.pagopa.pn.commons.abstractions.ParameterConsumer;
 import it.pagopa.pn.commons.db.campaign.CampaignProvider;
 import it.pagopa.pn.commons.db.campaign.entity.CampaignEntity;
 import it.pagopa.pn.commons.db.campaign.provider.CampaignServiceCachedProvider;
-import it.pagopa.pn.workflowmanager.action.searchaddress.*;
+import it.pagopa.pn.workflowmanager.action.searchaddress.AddressSearchRegistry;
+import it.pagopa.pn.workflowmanager.action.searchaddress.ChannelAddressSourceConfigResolver;
+import it.pagopa.pn.workflowmanager.action.searchaddress.SearchDigitalDomicileConfigProvider;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,16 +31,7 @@ public class AwsDependentProvidersConfiguration {
     @ConditionalOnExpression("'${AWS_REGIONCODE:}'.trim().isEmpty()")
     @Slf4j
     static class MockBeans {
-
-        @Bean
-        SearchDigitalDomicileConfigProvider mockSearchDigitalDomicileConfigProvider() {
-            log.info("Local AWS environment: SearchDigitalDomicile SSM consumer disabled");
-            return () -> {
-                throw new IllegalStateException(
-                        "SearchDigitalDomicile is not available in the local AWS environment");
-            };
-        }
-
+        //ToDo: Da eliminare parametro SearchDigitalDomicileConfigProvider
         @Bean
         ChannelAddressSourceConfigResolver mockChannelAddressSourceConfigResolver(
                 SearchDigitalDomicileConfigProvider configProvider,
@@ -76,14 +68,7 @@ public class AwsDependentProvidersConfiguration {
     @ConditionalOnExpression("!'${AWS_REGIONCODE:}'.trim().isEmpty()")
     @Slf4j
     static class RealBeans {
-
-        @Bean
-        SearchDigitalDomicileConfigProvider searchDigitalDomicileConfigProvider(
-                ParameterConsumer parameterConsumer, List<SearchDigitalDomicileConfig> searchDigitalDomicileConfigs) {
-            log.info("Instantiating bean 'searchDigitalDomicileConfigProvider'");
-            return new SearchDigitalDomicileParameterConsumer(parameterConsumer, searchDigitalDomicileConfigs);
-        }
-
+        //ToDo: Da eliminare parametro SearchDigitalDomicileConfigProvider
         @Bean
         ChannelAddressSourceConfigResolver channelAddressSourceConfigResolver(
                 SearchDigitalDomicileConfigProvider configProvider,

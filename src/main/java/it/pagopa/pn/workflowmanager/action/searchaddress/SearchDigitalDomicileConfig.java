@@ -16,4 +16,5 @@ public class SearchDigitalDomicileConfig {
     private List<DigitalAddressSourceInt> pec;
     private List<DigitalAddressSourceInt> sms;
     private List<DigitalAddressSourceInt> email;
+    private boolean sercqEnabled;
 }

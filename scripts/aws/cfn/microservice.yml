@@ -641,10 +641,8 @@ Resources:
           - Effect: Allow
             Action:
               - 'ssm:GetParameter'
-              - 'ssm:GetParameters'
             Resource:
               - !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/MVPCampaigns'
-              - !Sub 'arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/config/workflow/search-digital-domicile'
           - Effect: Allow
             Action:
               - "dynamodb:Scan"
