@@ -8,7 +8,7 @@ import static it.pagopa.pn.workflowmanager.exceptions.WorkflowManagerExceptionCo
 public class PnCampaignStatisticsNotFoundException extends PnNotFoundException {
 
     public PnCampaignStatisticsNotFoundException(String description) {
-        super("Campaign statistics not found", description,
+        super("CampaignInt statistics not found", description,
                 ERROR_CODE_WORKFLOWMANAGER_CAMPAIGN_STATISTICS_NOT_FOUND);
     }
 }

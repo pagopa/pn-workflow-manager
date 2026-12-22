@@ -59,14 +59,14 @@ public class AwsDependentProvidersConfiguration {
                 @Override
                 public List<CampaignEntity> getBySenderId(String senderId) {
                     throw new IllegalStateException(
-                            "Campaign is not available in the local AWS environment");
+                            "CampaignInt is not available in the local AWS environment");
                 }
 
                 @Override
                 public CampaignEntity getByCampaignIdAndSenderId(
                         String campaignId, String senderId) {
                     throw new IllegalStateException(
-                            "Campaign is not available in the local AWS environment");
+                            "CampaignInt is not available in the local AWS environment");
                 }
             };
         }

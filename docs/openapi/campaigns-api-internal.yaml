@@ -41,7 +41,7 @@ paths:
         - name: campaignId
           in: path
           required: true
-          description: Campaign ID
+          description: CampaignInt ID
           schema:
             type: string
             example: CAMP-12345-2026
@@ -53,7 +53,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/CampaignStatisticsResponse'
         '404':
-          description: Campaign not found
+          description: CampaignInt not found
           content:
             application/json:
               schema:
@@ -78,7 +78,7 @@ components:
       properties:
         campaignId:
           type: string
-          description: Campaign ID
+          description: CampaignInt ID
           example: CAMP-12345-2026
         stats:
           $ref: '#/components/schemas/CampaignStats'

@@ -1,7 +1,7 @@
 package it.pagopa.pn.workflowmanager.service;
 
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 
 public interface CampaignService {
-    Campaign getCampaignByCampaignIdAndSenderId(String campaignId, String senderId);
+    CampaignInt getCampaignByCampaignIdAndSenderId(String campaignId, String senderId);
 }

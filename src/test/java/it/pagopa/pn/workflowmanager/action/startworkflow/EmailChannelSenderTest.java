@@ -7,9 +7,9 @@ import it.pagopa.pn.workflowmanager.action.utils.ChannelSenderUtils;
 import it.pagopa.pn.workflowmanager.action.utils.WorkflowUtils;
 import it.pagopa.pn.workflowmanager.dto.address.DigitalAddressSourceInt;
 import it.pagopa.pn.workflowmanager.dto.address.InformalDigitalAddressInt;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.WorkFlowEntity;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.WorkflowInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationRecipientInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.RecipientTypeInt;
@@ -67,7 +67,7 @@ class EmailChannelSenderTest {
         // Given
         NotificationInt notification = buildNotification(EMAIL_ADDRESS);
         NotificationRecipientInt recipient = notification.getRecipients().getFirst();
-        Campaign campaign = buildCampaign(true);
+        CampaignInt campaign = buildCampaign(true);
         int recIndex = 0;
 
         String expectedRequestId = ChannelSenderUtils.buildSendDigitalMessageEventId(IUN, recIndex, ChannelType.EMAIL,0);
@@ -116,7 +116,7 @@ class EmailChannelSenderTest {
     void shouldSkipSendWhenAddressSourceIsNone() {
         // Given
         NotificationInt notification = buildNotification(EMAIL_ADDRESS);
-        Campaign campaign = buildCampaign(true);
+        CampaignInt campaign = buildCampaign(true);
         int recIndex = 0;
 
         // When
@@ -132,7 +132,7 @@ class EmailChannelSenderTest {
         // Given
         NotificationInt notification = buildNotification(EMAIL_ADDRESS);
         NotificationRecipientInt recipient = notification.getRecipients().getFirst();
-        Campaign campaign = buildCampaign(false);
+        CampaignInt campaign = buildCampaign(false);
         int recIndex = 0;
 
         String expectedRequestId = ChannelSenderUtils.buildSendDigitalMessageEventId(IUN, recIndex, ChannelType.EMAIL,0);
@@ -172,7 +172,7 @@ class EmailChannelSenderTest {
     void shouldSkipAndAdvanceWorkflowWhenEmailMissing() {
         // Given
         NotificationInt notification = buildNotification(null);
-        Campaign campaign = buildSimpleCampaign();
+        CampaignInt campaign = buildSimpleCampaign();
         int recIndex = 0;
 
         String expectedSkipRequestId = ChannelSenderUtils.buildSendDigitalMessageSkipTimelineElementId(
@@ -218,16 +218,16 @@ class EmailChannelSenderTest {
         return notification;
     }
 
-    private Campaign buildCampaign(boolean includeAttachment) {
-        WorkFlowEntity workflowEntity = WorkFlowEntity.builder()
-                .includeAttachment(includeAttachment)
+    private CampaignInt buildCampaign(boolean sensitiveContent) {
+        WorkflowInt workflowEntity = WorkflowInt.builder()
+                .sensitiveContent(sensitiveContent)
                 .build();
 
-        return Campaign.builder()
+        return CampaignInt.builder()
                 .workflow(List.of(workflowEntity)).build();
     }
 
-    private Campaign buildSimpleCampaign() {
-        return mock(Campaign.class);
+    private CampaignInt buildSimpleCampaign() {
+        return mock(CampaignInt.class);
     }
 }

@@ -94,7 +94,7 @@ class CampaignStatisticsServiceImplTest {
                 () -> service.getCampaignStatistics(SENDER_ID, CAMPAIGN_ID));
 
         assertEquals(404, exception.getProblem().getStatus());
-        assertEquals("Campaign statistics not found", exception.getProblem().getTitle());
+        assertEquals("CampaignInt statistics not found", exception.getProblem().getTitle());
         assertEquals(ERROR_CODE_WORKFLOWMANAGER_CAMPAIGN_STATISTICS_NOT_FOUND,
                 exception.getProblem().getErrors().getFirst().getCode());
         verify(campaignServiceCachedProvider).getByCampaignIdAndSenderId(CAMPAIGN_ID, SENDER_ID);
@@ -119,7 +119,7 @@ class CampaignStatisticsServiceImplTest {
 
     @Test
     void getCampaignStatisticsPropagatesProviderNotFound() {
-        var expected = new it.pagopa.pn.commons.exceptions.PnCampaignNotFoundException("Campaign not found");
+        var expected = new it.pagopa.pn.commons.exceptions.PnCampaignNotFoundException("CampaignInt not found");
         when(dao.get(SENDER_ID, CAMPAIGN_ID)).thenReturn(Optional.empty());
         when(campaignServiceCachedProvider.getByCampaignIdAndSenderId(CAMPAIGN_ID, SENDER_ID))
                 .thenThrow(expected);
@@ -145,7 +145,7 @@ class CampaignStatisticsServiceImplTest {
 
     @Test
     void getCampaignStatisticsPropagatesProviderFailure() {
-        RuntimeException expected = new IllegalStateException("Campaign lookup failed");
+        RuntimeException expected = new IllegalStateException("CampaignInt lookup failed");
         when(dao.get(SENDER_ID, CAMPAIGN_ID)).thenReturn(Optional.empty());
         when(campaignServiceCachedProvider.getByCampaignIdAndSenderId(CAMPAIGN_ID, SENDER_ID))
                 .thenThrow(expected);

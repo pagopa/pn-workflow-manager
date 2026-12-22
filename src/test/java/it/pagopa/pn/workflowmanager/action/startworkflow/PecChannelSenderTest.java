@@ -8,9 +8,9 @@ import it.pagopa.pn.workflowmanager.action.utils.ChannelSenderUtils;
 import it.pagopa.pn.workflowmanager.action.utils.WorkflowUtils;
 import it.pagopa.pn.workflowmanager.dto.address.DigitalAddressSourceInt;
 import it.pagopa.pn.workflowmanager.dto.address.InformalDigitalAddressInt;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.WorkFlowEntity;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.WorkflowInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.*;
 import it.pagopa.pn.workflowmanager.dto.timeline.details.DigitalChannelsInt;
 import it.pagopa.pn.workflowmanager.middleware.externalclient.pnclient.externalchannel.PnExternalChannelsClient;
@@ -54,7 +54,7 @@ class PecChannelSenderTest {
     private PecChannelSender pecChannelSender;
 
     private NotificationInt notification;
-    private Campaign campaign;
+    private CampaignInt campaign;
     private static final String IUN = "IUN123";
     private static final String PEC_ADDRESS = "indirizzo@pec.it";
 
@@ -85,13 +85,13 @@ class PecChannelSenderTest {
                 .recipients(List.of(recipient))
                 .build();
 
-        campaign = Campaign.builder()
+        campaign = CampaignInt.builder()
                 .campaignId("CMP001")
                 .workflow(List.of(
-                        WorkFlowEntity.builder()
+                        WorkflowInt.builder()
                                 .channel(ChannelType.PEC)
                                 .recipientType(Set.of(RecipientTypeInt.PF))
-                                .includeAttachment(true)
+                                .sensitiveContent(true)
                                 .timeout(Duration.ofMinutes(15))
                                 .build()
                 ))

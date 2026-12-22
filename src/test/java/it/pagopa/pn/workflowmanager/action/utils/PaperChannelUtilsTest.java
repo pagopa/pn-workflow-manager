@@ -1,6 +1,7 @@
 package it.pagopa.pn.workflowmanager.action.utils;
 
 import it.pagopa.pn.commons.exceptions.PnInternalException;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.timeline.details.AnalogDeliveryTypeInt;
 import it.pagopa.pn.workflowmanager.dto.timeline.details.PublicRegistryValidationResponseDetailsInt;
 import it.pagopa.pn.workflowmanager.dto.timeline.details.ReceiverAddressSourceTypeInt;
@@ -16,7 +17,6 @@ import it.pagopa.pn.workflowmanager.dto.ext.externalchannel.ResultFilterInt;
 import it.pagopa.pn.workflowmanager.dto.ext.paperchannel.AnalogDtoInt;
 import it.pagopa.pn.workflowmanager.dto.timeline.TimelineElementInternal;
 import it.pagopa.pn.workflowmanager.dto.timeline.details.ServiceLevelInt;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
 import it.pagopa.pn.workflowmanager.service.CampaignService;
 import it.pagopa.pn.workflowmanager.service.TimelineService;
@@ -221,7 +221,7 @@ class PaperChannelUtilsTest {
 
         NotificationInt notification = mock(NotificationInt.class);
         NotificationSenderInt sender = mock(NotificationSenderInt.class);
-        Campaign campaign = mock(Campaign.class);
+        CampaignInt campaign = mock(CampaignInt.class);
 
         when(notification.getCampaignId()).thenReturn(campaignId);
         when(notification.getSender()).thenReturn(sender);

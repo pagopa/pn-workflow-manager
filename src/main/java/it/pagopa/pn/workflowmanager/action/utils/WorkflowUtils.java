@@ -23,7 +23,7 @@ import java.util.Optional;
 public class WorkflowUtils {
     private final SchedulerService schedulerService;
 
-    public void scheduleTimeoutForCurrentChannel(String iun, int recIndex, Campaign campaign, ChannelType channel) {
+    public void scheduleTimeoutForCurrentChannel(String iun, int recIndex, CampaignInt campaign, ChannelType channel) {
         log.info("Start scheduleTimeoutForCurrentChannel for campaignId={} channel={}", campaign.getCampaignId(), channel);
         Optional<Duration> timeout = getTimeoutForCurrentChannel(campaign, channel);
         if (timeout.isPresent()) {
@@ -38,16 +38,16 @@ public class WorkflowUtils {
         }
     }
 
-    private Optional<Duration> getTimeoutForCurrentChannel(Campaign campaign, ChannelType channel) {
+    private Optional<Duration> getTimeoutForCurrentChannel(CampaignInt campaign, ChannelType channel) {
         return Optional.of(campaign.getWorkflowByChannel(channel))
                 .stream()
-                .map(WorkFlowEntity::getTimeout)
+                .map(WorkflowInt::getTimeout)
                 .filter(Objects::nonNull)
                 .findFirst();
     }
 
-    public boolean isDesiredFeedback(Campaign campaign, ChannelType channel, DesiredFeedbackType desiredFeedback) {
-        WorkFlowEntity workFlow = campaign.getWorkflowByChannel(channel);
+    public boolean isDesiredFeedback(CampaignInt campaign, ChannelType channel, DesiredFeedbackType desiredFeedback) {
+        WorkflowInt workFlow = campaign.getWorkflowByChannel(channel);
         return workFlow.getDesiredFeedback() != null && workFlow.getDesiredFeedback().contains(desiredFeedback);
     }
 
@@ -60,7 +60,7 @@ public class WorkflowUtils {
      * @param campaign           The campaign associated with the notification.
      * @param recipientTypeInt   The type of the recipient.
      */
-    public void advanceWorkflow(String iun, int recIndex, ChannelType channel, Campaign campaign, RecipientTypeInt recipientTypeInt) {
+    public void advanceWorkflow(String iun, int recIndex, ChannelType channel, CampaignInt campaign, RecipientTypeInt recipientTypeInt) {
         log.info("Scheduling next channel for iun={} recIndex={} channel={}", iun, recIndex, channel);
         Optional<NextChannel> nextChannelInfoOptional = campaign.getNextChannel(channel, recipientTypeInt);
         if(nextChannelInfoOptional.isEmpty()) {

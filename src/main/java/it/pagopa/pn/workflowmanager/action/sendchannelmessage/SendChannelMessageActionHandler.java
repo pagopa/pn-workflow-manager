@@ -2,7 +2,7 @@ package it.pagopa.pn.workflowmanager.action.sendchannelmessage;
 
 import it.pagopa.pn.workflowmanager.action.startworkflow.ChannelSender;
 import it.pagopa.pn.workflowmanager.action.startworkflow.ChannelSenderFactory;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.timeline.details.SendChannelMessageDetails;
 import it.pagopa.pn.workflowmanager.service.CampaignService;
@@ -26,7 +26,7 @@ public class SendChannelMessageActionHandler {
         NotificationInt notificationInt = notificationService.getInformalNotificationByIun(iun);
 
         log.debug("Retrieving campaign for campaignId {} - iun {}", notificationInt.getCampaignId(), iun);
-        Campaign campaign = campaignService.getCampaignByCampaignIdAndSenderId(
+        CampaignInt campaign = campaignService.getCampaignByCampaignIdAndSenderId(
                 notificationInt.getCampaignId(),
                 notificationInt.getSender().getPaId()
         );

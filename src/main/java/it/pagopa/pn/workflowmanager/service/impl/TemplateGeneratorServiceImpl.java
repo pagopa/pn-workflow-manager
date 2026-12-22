@@ -1,6 +1,6 @@
 package it.pagopa.pn.workflowmanager.service.impl;
 
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationRecipientInt;
 import it.pagopa.pn.workflowmanager.generated.openapi.msclient.templateengine.model.InformalCommunication;
@@ -25,14 +25,14 @@ public class TemplateGeneratorServiceImpl implements TemplateGeneratorService {
     private final TemplateEngineClient templateEngineClient;
 
     @Override
-    public String generateIoMessageTemplate(NotificationInt notificationInt, NotificationRecipientInt notificationRecipientInt, Campaign campaign) {
+    public String generateIoMessageTemplate(NotificationInt notificationInt, NotificationRecipientInt notificationRecipientInt, CampaignInt campaign) {
         LanguageEnum language = getLanguage(notificationRecipientInt.getAdditionalLanguages());
         InformalCommunication informalCommunication = mapToInformalCommunication(notificationInt, notificationRecipientInt, campaign);
         return templateEngineClient.ioMessageTemplate(language, informalCommunication);
     }
 
     @Override
-    public String generatePecBodyTemplate(NotificationInt notificationInt, NotificationRecipientInt notificationRecipientInt, Campaign campaign) {
+    public String generatePecBodyTemplate(NotificationInt notificationInt, NotificationRecipientInt notificationRecipientInt, CampaignInt campaign) {
         LanguageEnum language = getLanguage(notificationRecipientInt.getAdditionalLanguages());
         InformalCommunication informalCommunication = mapToInformalCommunication(notificationInt, notificationRecipientInt, campaign);
         return templateEngineClient.pecBodyTemplate(language, informalCommunication);
@@ -46,7 +46,7 @@ public class TemplateGeneratorServiceImpl implements TemplateGeneratorService {
     }
 
     @Override
-    public String generateEmailBodyTemplate(NotificationInt notificationInt, NotificationRecipientInt notificationRecipientInt, Campaign campaign) {
+    public String generateEmailBodyTemplate(NotificationInt notificationInt, NotificationRecipientInt notificationRecipientInt, CampaignInt campaign) {
         LanguageEnum language = getLanguage(notificationRecipientInt.getAdditionalLanguages());
         InformalCommunication informalCommunication = mapToInformalCommunication(notificationInt, notificationRecipientInt, campaign);
         return templateEngineClient.emailBodyTemplate(language, informalCommunication);
@@ -60,7 +60,7 @@ public class TemplateGeneratorServiceImpl implements TemplateGeneratorService {
     }
 
     @Override
-    public byte[] generateCoverpageTemplate(NotificationInt notificationInt, NotificationRecipientInt notificationRecipientInt, Campaign campaign) {
+    public byte[] generateCoverpageTemplate(NotificationInt notificationInt, NotificationRecipientInt notificationRecipientInt, CampaignInt campaign) {
         LanguageEnum language = getLanguage(notificationRecipientInt.getAdditionalLanguages());
         InformalCommunication informalCommunication = mapToInformalCommunication(notificationInt, notificationRecipientInt, campaign);
         return templateEngineClient.coverpageTemplate(language, informalCommunication);
@@ -74,7 +74,7 @@ public class TemplateGeneratorServiceImpl implements TemplateGeneratorService {
     }
 
     @Override
-    public String generateCourtesyEmailBodyTemplate(NotificationInt notificationInt, NotificationRecipientInt notificationRecipientInt, Campaign campaign) {
+    public String generateCourtesyEmailBodyTemplate(NotificationInt notificationInt, NotificationRecipientInt notificationRecipientInt, CampaignInt campaign) {
         LanguageEnum language = getLanguage(notificationRecipientInt.getAdditionalLanguages());
         InformalCommunication informalCommunication = mapToInformalCommunication(notificationInt, notificationRecipientInt, campaign);
         return templateEngineClient.courtesyEmailBodyTemplate(language, informalCommunication);

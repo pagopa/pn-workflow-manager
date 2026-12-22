@@ -3,8 +3,9 @@ package it.pagopa.pn.workflowmanager.middleware.queue.consumer.handler;
 import it.pagopa.pn.workflowmanager.action.utils.TimelineUtils;
 import it.pagopa.pn.workflowmanager.action.utils.WorkflowUtils;
 import it.pagopa.pn.workflowmanager.dto.event.NotificationPaidInt;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.DesiredFeedbackType;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.WorkflowInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationRecipientInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationSenderInt;
@@ -24,6 +25,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -97,8 +99,12 @@ class NotificationPaidHandlerTest {
     }
 
     @Test
-    void handlePaymentPaidSchedulesWorkflowDoneWhenStopOnPaidIsEnabled() {
-        Campaign campaign = Campaign.builder().stopOnPaid(true).build();
+    void handlePaymentPaidSchedulesWorkflowDoneWhenPaidFeedbackIsDesired() {
+        CampaignInt campaign = CampaignInt.builder()
+                .workflow(List.of(WorkflowInt.builder()
+                        .desiredFeedback(Set.of(DesiredFeedbackType.PAID))
+                        .build()))
+                .build();
         when(campaignService.getCampaignByCampaignIdAndSenderId("CAMPAIGN_ID", "PA_ID"))
                 .thenReturn(campaign);
 
@@ -115,8 +121,12 @@ class NotificationPaidHandlerTest {
     }
 
     @Test
-    void handlePaymentPaidDoesNotScheduleWorkflowDoneWhenStopOnPaidIsDisabled() {
-        Campaign campaign = Campaign.builder().stopOnPaid(false).build();
+    void handlePaymentPaidDoesNotScheduleWorkflowDoneWhenPaidFeedbackIsNotDesired() {
+        CampaignInt campaign = CampaignInt.builder()
+                .workflow(List.of(WorkflowInt.builder()
+                        .desiredFeedback(Set.of(DesiredFeedbackType.SENT))
+                        .build()))
+                .build();
         when(campaignService.getCampaignByCampaignIdAndSenderId("CAMPAIGN_ID", "PA_ID"))
                 .thenReturn(campaign);
 

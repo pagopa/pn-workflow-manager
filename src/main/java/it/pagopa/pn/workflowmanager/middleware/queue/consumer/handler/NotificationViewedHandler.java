@@ -4,7 +4,7 @@ import it.pagopa.pn.commons.log.PnAuditLogEventType;
 import it.pagopa.pn.workflowmanager.action.utils.TimelineUtils;
 import it.pagopa.pn.workflowmanager.action.utils.WorkflowUtils;
 import it.pagopa.pn.workflowmanager.dto.event.NotificationViewedInt;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.DesiredFeedbackType;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.timeline.TimelineElementInternal;
@@ -67,7 +67,7 @@ public class NotificationViewedHandler {
         buildViewedAuditLogEvent(iun, recIndex);
 
         NotificationInt notification = notificationService.getInformalNotificationByIun(iun);
-        Campaign campaign = campaignService.getCampaignByCampaignIdAndSenderId(
+        CampaignInt campaign = campaignService.getCampaignByCampaignIdAndSenderId(
                 notification.getCampaignId(),
                 notification.getSender().getPaId()
         );
@@ -76,7 +76,7 @@ public class NotificationViewedHandler {
 
         workflowClosureTimelineService.handleTransitionToReachedStatusIfNecessary(notification, recIndex, viewedTimelineElementId);
 
-        if (isWebViewWithStopOnViewed(notificationViewed, campaign)) {
+        if (isWebViewWithDesiredReadFeedback(notificationViewed, campaign)) {
             workflowUtils.scheduleWorkflowDone(iun, recIndex, viewedTimelineElementId, DesiredFeedbackType.READ);
         }
     }
@@ -103,9 +103,9 @@ public class NotificationViewedHandler {
         auditLogService.buildAuditLogEvent(iun, recIndex, PnAuditLogEventType.AUD_COM_VIEW_RCP, msg, recIndex);
     }
 
-    private boolean isWebViewWithStopOnViewed(NotificationViewedInt notificationViewed, Campaign campaign) {
+    private boolean isWebViewWithDesiredReadFeedback(NotificationViewedInt notificationViewed, CampaignInt campaign) {
         return WEB_SOURCE_CHANNEL.equals(notificationViewed.getSourceChannel())
-                && Boolean.TRUE.equals(campaign.getStopOnViewed());
+                && campaign.hasDesiredFeedback(DesiredFeedbackType.READ);
     }
 }
 

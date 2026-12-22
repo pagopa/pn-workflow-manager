@@ -5,7 +5,7 @@ import it.pagopa.pn.workflowmanager.action.utils.ChannelSenderUtils;
 import it.pagopa.pn.workflowmanager.dto.address.PhysicalAddressInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationRecipientInt;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
 import it.pagopa.pn.workflowmanager.service.SaveDocumentService;
 import org.junit.jupiter.api.Test;
@@ -46,7 +46,7 @@ class AnalogChannelSenderTest {
         // Given
         NotificationInt notification = buildNotification();
         NotificationRecipientInt recipient = notification.getRecipients().getFirst();
-        Campaign campaign = mock(Campaign.class);
+        CampaignInt campaign = mock(CampaignInt.class);
 
         when(saveDocumentService.saveCoverpage(
                 eq(notification), eq(recipient), eq(campaign), anyString(), eq(REC_INDEX)))
@@ -67,7 +67,7 @@ class AnalogChannelSenderTest {
         // Given
         NotificationInt notification = buildNotification();
         NotificationRecipientInt recipient = notification.getRecipients().getFirst();
-        Campaign campaign = mock(Campaign.class);
+        CampaignInt campaign = mock(CampaignInt.class);
 
         when(saveDocumentService.saveCoverpage(
                 eq(notification), eq(recipient), eq(campaign), anyString(), eq(REC_INDEX)))

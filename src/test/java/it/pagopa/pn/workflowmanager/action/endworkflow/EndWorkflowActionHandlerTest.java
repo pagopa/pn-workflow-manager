@@ -3,7 +3,7 @@ package it.pagopa.pn.workflowmanager.action.endworkflow;
 import it.pagopa.pn.workflowmanager.action.utils.RecipientDeliveryAnalyzer;
 import it.pagopa.pn.workflowmanager.action.utils.RecipientDeliveryInfo;
 import it.pagopa.pn.workflowmanager.action.utils.RecipientDeliveryStatus;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationRecipientInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationSenderInt;
@@ -62,7 +62,7 @@ class EndWorkflowActionHandlerTest {
     void endWorkflowAction_shouldCreateReachedTimelineElement_whenRecipientIsReached() {
         // Arrange
         NotificationInt notification = createMockNotification();
-        Campaign campaign = createMockCampaign();
+        CampaignInt campaign = createMockCampaign();
         List<TimelineElementInternal> timelineElements = List.of();
 
         when(notificationService.getInformalNotificationByIun(TEST_IUN)).thenReturn(notification);
@@ -85,7 +85,7 @@ class EndWorkflowActionHandlerTest {
     void endWorkflowAction_shouldCreateUnreachedTimelineElement_whenRecipientIsUnreached() {
         // Arrange
         NotificationInt notification = createMockNotification();
-        Campaign campaign = createMockCampaign();
+        CampaignInt campaign = createMockCampaign();
         List<TimelineElementInternal> timelineElements = List.of();
 
         when(notificationService.getInformalNotificationByIun(TEST_IUN)).thenReturn(notification);
@@ -109,7 +109,7 @@ class EndWorkflowActionHandlerTest {
     void endWorkflowAction_shouldCreateUndeliverableTimelineElement_whenRecipientIsUndeliverable() {
         // Arrange
         NotificationInt notification = createMockNotification();
-        Campaign campaign = createMockCampaign();
+        CampaignInt campaign = createMockCampaign();
         List<TimelineElementInternal> timelineElements = List.of();
 
         when(notificationService.getInformalNotificationByIun(TEST_IUN)).thenReturn(notification);
@@ -146,8 +146,8 @@ class EndWorkflowActionHandlerTest {
                 .build();
     }
 
-    private Campaign createMockCampaign() {
-        return Campaign.builder()
+    private CampaignInt createMockCampaign() {
+        return CampaignInt.builder()
                 .campaignId(TEST_CAMPAIGN_ID)
                 .build();
     }

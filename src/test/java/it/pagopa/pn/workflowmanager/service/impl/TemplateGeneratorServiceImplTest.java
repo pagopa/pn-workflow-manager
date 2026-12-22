@@ -1,9 +1,9 @@
 package it.pagopa.pn.workflowmanager.service.impl;
 
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.*;
 import it.pagopa.pn.workflowmanager.generated.openapi.msclient.templateengine.model.LanguageEnum;
 import it.pagopa.pn.workflowmanager.middleware.externalclient.pnclient.templateengine.TemplateEngineClient;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -37,7 +37,7 @@ class TemplateGeneratorServiceImplTest {
     ) {
         NotificationInt notificationInt = buildNotification();
         NotificationRecipientInt notificationRecipientInt = buildNotificationRecipient(additionalLanguages);
-        Campaign campaign = buildCampaign();
+        CampaignInt campaign = buildCampaign();
         String expectedMessageTemplate = "template-content";
 
         when(templateEngineClient.ioMessageTemplate(Mockito.eq(expectedLanguage), Mockito.any())).thenReturn(expectedMessageTemplate);
@@ -64,7 +64,7 @@ class TemplateGeneratorServiceImplTest {
     ) {
         NotificationInt notificationInt = buildNotification();
         NotificationRecipientInt notificationRecipientInt = buildNotificationRecipient(additionalLanguages);
-        Campaign campaign = buildCampaign();
+        CampaignInt campaign = buildCampaign();
         String expectedMessageTemplate = "template-content";
 
         when(templateEngineClient.pecBodyTemplate(Mockito.eq(expectedLanguage), Mockito.any())).thenReturn(expectedMessageTemplate);
@@ -101,7 +101,7 @@ class TemplateGeneratorServiceImplTest {
     ) {
         NotificationInt notificationInt = buildNotification();
         NotificationRecipientInt notificationRecipientInt = buildNotificationRecipient(additionalLanguages);
-        Campaign campaign = buildCampaign();
+        CampaignInt campaign = buildCampaign();
         String expectedMessageTemplate = "template-content";
 
         when(templateEngineClient.emailBodyTemplate(Mockito.eq(expectedLanguage), Mockito.any())).thenReturn(expectedMessageTemplate);
@@ -138,7 +138,7 @@ class TemplateGeneratorServiceImplTest {
     ) {
         NotificationInt notificationInt = buildNotification();
         NotificationRecipientInt notificationRecipientInt = buildNotificationRecipient(additionalLanguages);
-        Campaign campaign = buildCampaign();
+        CampaignInt campaign = buildCampaign();
         byte[] expectedCoverpageTemplate = "template-content".getBytes();
 
         when(templateEngineClient.coverpageTemplate(Mockito.eq(expectedLanguage), Mockito.any())).thenReturn(expectedCoverpageTemplate);
@@ -175,7 +175,7 @@ class TemplateGeneratorServiceImplTest {
     ) {
         NotificationInt notificationInt = buildNotification();
         NotificationRecipientInt notificationRecipientInt = buildNotificationRecipient(additionalLanguages);
-        Campaign campaign = buildCampaign();
+        CampaignInt campaign = buildCampaign();
         String expectedMessageTemplate = "template-content";
 
         when(templateEngineClient.courtesyEmailBodyTemplate(Mockito.eq(expectedLanguage), Mockito.any())).thenReturn(expectedMessageTemplate);
@@ -250,8 +250,8 @@ class TemplateGeneratorServiceImplTest {
                 .build();
     }
 
-    private Campaign buildCampaign() {
-        return Campaign.builder()
+    private CampaignInt buildCampaign() {
+        return CampaignInt.builder()
                 .campaignId("campaignId")
                 .senderId("senderId")
                 .title("title")

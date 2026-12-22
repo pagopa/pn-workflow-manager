@@ -3,8 +3,9 @@ package it.pagopa.pn.workflowmanager.middleware.queue.consumer.handler;
 import it.pagopa.pn.workflowmanager.action.utils.TimelineUtils;
 import it.pagopa.pn.workflowmanager.action.utils.WorkflowUtils;
 import it.pagopa.pn.workflowmanager.dto.event.NotificationPaidInt;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.DesiredFeedbackType;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.WorkflowInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationRecipientInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationSenderInt;
@@ -24,6 +25,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -52,7 +54,7 @@ class NoticePaymentEventHandlerTest {
 
     private NoticePaymentInt event;
     private NotificationInt notification;
-    private Campaign campaign;
+    private CampaignInt campaign;
     private NotificationRecipientInt recipient;
 
     private static final String IUN = "IUN-123456";
@@ -85,14 +87,16 @@ class NoticePaymentEventHandlerTest {
                 .recipients(List.of(recipient))
                 .build();
 
-        campaign = Campaign.builder()
+        campaign = CampaignInt.builder()
                 .campaignId(CAMPAIGN_ID)
-                .stopOnPaid(false)
+                .workflow(List.of(WorkflowInt.builder()
+                        .desiredFeedback(Set.of(DesiredFeedbackType.SENT))
+                        .build()))
                 .build();
     }
 
     @Test
-    void handleResponse_shouldPersistTimelineElements_andScheduleWorkflowDoneWhenCampaignStopOnPaidIsTrue() {
+    void handleResponse_shouldPersistTimelineElements_andScheduleWorkflowDoneWhenPaidFeedbackIsDesired() {
         // Given
         when(notificationService.getInformalNotificationByIun(IUN))
                 .thenReturn(notification);
@@ -100,7 +104,9 @@ class NoticePaymentEventHandlerTest {
         when(campaignService.getCampaignByCampaignIdAndSenderId(CAMPAIGN_ID, PA_ID))
                 .thenReturn(campaign);
 
-        campaign.setStopOnPaid(true);
+        campaign.setWorkflow(List.of(WorkflowInt.builder()
+                .desiredFeedback(Set.of(DesiredFeedbackType.PAID))
+                .build()));
 
         String paymentNoticeTimelineId = "payment-notice-paid-element-id";
         TimelineElementInternal paymentNoticePaidElement = TimelineElementInternal.builder()
@@ -195,7 +201,7 @@ class NoticePaymentEventHandlerTest {
     }
 
     @Test
-    void handleResponse_shouldNotScheduleWorkflowDone_whenCampaignStopOnPaidIsFalse() {
+    void handleResponse_shouldNotScheduleWorkflowDone_whenPaidFeedbackIsNotDesired() {
         // Given
         when(notificationService.getInformalNotificationByIun(IUN))
                 .thenReturn(notification);

@@ -2,7 +2,7 @@ package it.pagopa.pn.workflowmanager.middleware.queue.consumer.channel_outcome;
 
 import it.pagopa.pn.commons.log.PnAuditLogEvent;
 import it.pagopa.pn.workflowmanager.action.utils.TimelineUtils;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationSenderInt;
 import it.pagopa.pn.workflowmanager.dto.timeline.details.SendRelatedTimelineElement;
@@ -44,7 +44,7 @@ class ChannelEventProcessorTest {
     @Mock
     private NotificationSenderInt sender;
     @Mock
-    private Campaign campaign;
+    private CampaignInt campaign;
     @Mock
     private NormalizedChannelOutcome normalizedChannelOutcome;
 
@@ -62,7 +62,7 @@ class ChannelEventProcessorTest {
         when(timelineUtils.getIunFromTimelineId(requestId)).thenReturn(iun);
         when(timelineUtils.checkAndRetrieveSourceSendRequestDetails(iun, requestId)).thenReturn(sourceSendRequestDetails);
 
-        // Configurazione degli stub per il recupero dati (Notification e Campaign)
+        // Configurazione degli stub per il recupero dati (Notification e CampaignInt)
         when(notificationService.getInformalNotificationByIun(iun)).thenReturn(notificationInt);
         when(notificationInt.getCampaignId()).thenReturn(campaignId);
         when(notificationInt.getSender()).thenReturn(sender);

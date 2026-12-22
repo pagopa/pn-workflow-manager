@@ -1,9 +1,9 @@
 package it.pagopa.pn.workflowmanager.action.postacceptedprocessing;
 
 import it.pagopa.pn.workflowmanager.action.utils.WorkflowUtils;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.WorkFlowEntity;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.WorkflowInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationRecipientInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationSenderInt;
@@ -58,12 +58,12 @@ class PostAcceptedProcessingHandlerTest {
                 ))
                 .build();
 
-        Campaign campaign = Campaign.builder()
+        CampaignInt campaign = CampaignInt.builder()
                 .campaignId(TEST_CAMPAIGN_ID)
                 .workflow(List.of(
-                        WorkFlowEntity.builder().channel(ChannelType.EMAIL).recipientType(Set.of(RecipientTypeInt.PG)).build(),
-                        WorkFlowEntity.builder().channel(ChannelType.IO).recipientType(Set.of(RecipientTypeInt.PF)).build(),
-                        WorkFlowEntity.builder().channel(ChannelType.SMS).recipientType(Set.of(RecipientTypeInt.PF)).build()
+                        WorkflowInt.builder().channel(ChannelType.EMAIL).recipientType(Set.of(RecipientTypeInt.PG)).build(),
+                        WorkflowInt.builder().channel(ChannelType.IO).recipientType(Set.of(RecipientTypeInt.PF)).build(),
+                        WorkflowInt.builder().channel(ChannelType.SMS).recipientType(Set.of(RecipientTypeInt.PF)).build()
                 ))
                 .build();
 
@@ -87,11 +87,11 @@ class PostAcceptedProcessingHandlerTest {
                 ))
                 .build();
 
-        Campaign campaign = Campaign.builder()
+        CampaignInt campaign = CampaignInt.builder()
                 .campaignId(TEST_CAMPAIGN_ID)
                 .workflow(List.of(
-                        WorkFlowEntity.builder().channel(ChannelType.IO).recipientType(Set.of(RecipientTypeInt.PF)).build(),
-                        WorkFlowEntity.builder().channel(ChannelType.PEC).recipientType(Set.of(RecipientTypeInt.PG)).build()
+                        WorkflowInt.builder().channel(ChannelType.IO).recipientType(Set.of(RecipientTypeInt.PF)).build(),
+                        WorkflowInt.builder().channel(ChannelType.PEC).recipientType(Set.of(RecipientTypeInt.PG)).build()
                 ))
                 .build();
 
@@ -115,10 +115,10 @@ class PostAcceptedProcessingHandlerTest {
                 ))
                 .build();
 
-        Campaign campaign = Campaign.builder()
+        CampaignInt campaign = CampaignInt.builder()
                 .campaignId(TEST_CAMPAIGN_ID)
                 .workflow(List.of(
-                        WorkFlowEntity.builder().channel(ChannelType.PEC).recipientType(Set.of(RecipientTypeInt.PG)).build()
+                        WorkflowInt.builder().channel(ChannelType.PEC).recipientType(Set.of(RecipientTypeInt.PG)).build()
                 ))
                 .build();
 
@@ -138,10 +138,10 @@ class PostAcceptedProcessingHandlerTest {
                 .recipients(recipients)
                 .build();
 
-        Campaign campaign = Campaign.builder()
+        CampaignInt campaign = CampaignInt.builder()
                 .campaignId(TEST_CAMPAIGN_ID)
                 .workflow(List.of(
-                        WorkFlowEntity.builder().channel(ChannelType.PEC).recipientType(Set.of(RecipientTypeInt.PG)).build()
+                        WorkflowInt.builder().channel(ChannelType.PEC).recipientType(Set.of(RecipientTypeInt.PG)).build()
                 ))
                 .build();
 

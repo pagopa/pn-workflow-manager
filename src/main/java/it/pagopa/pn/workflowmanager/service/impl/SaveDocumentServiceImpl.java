@@ -2,7 +2,7 @@ package it.pagopa.pn.workflowmanager.service.impl;
 
 import it.pagopa.pn.commons.exceptions.PnInternalException;
 import it.pagopa.pn.workflowmanager.action.utils.FileUtils;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationRecipientInt;
 import it.pagopa.pn.workflowmanager.dto.safestorage.DocumentType;
@@ -51,7 +51,7 @@ public class SaveDocumentServiceImpl implements SaveDocumentService {
     public String saveCoverpage(
             NotificationInt notification,
             NotificationRecipientInt recipient,
-            Campaign campaign,
+            CampaignInt campaign,
             String timelineElementId,
             int recIndex
     ) {

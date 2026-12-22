@@ -4,7 +4,7 @@ import it.pagopa.pn.workflowmanager.action.utils.RecipientDeliveryAnalyzer;
 import it.pagopa.pn.workflowmanager.action.utils.RecipientDeliveryInfo;
 import it.pagopa.pn.workflowmanager.action.utils.RecipientDeliveryStatus;
 import it.pagopa.pn.workflowmanager.dto.action.details.WorkflowDoneDetails;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.DesiredFeedbackType;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.RecipientTypeInt;
@@ -37,7 +37,7 @@ public class WorkflowDoneActionHandler {
         RecipientTypeInt currentRecipientType = notificationInt.getRecipients().get(recIndex).getRecipientType();
 
         log.debug("Retrieving campaign for campaignId {} - iun {}", notificationInt.getCampaignId(), iun);
-        Campaign campaign = campaignService.getCampaignByCampaignIdAndSenderId(
+        CampaignInt campaign = campaignService.getCampaignByCampaignIdAndSenderId(
                 notificationInt.getCampaignId(),
                 notificationInt.getSender().getPaId());
 

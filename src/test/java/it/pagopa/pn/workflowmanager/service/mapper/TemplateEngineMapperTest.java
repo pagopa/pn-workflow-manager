@@ -1,6 +1,6 @@
 package it.pagopa.pn.workflowmanager.service.mapper;
 
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignStatus;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.*;
 import it.pagopa.pn.workflowmanager.generated.openapi.msclient.templateengine.model.InformalCommunication;
@@ -18,7 +18,7 @@ class TemplateEngineMapperTest {
     void shouldMapToInformalCommunicationWhenNoDocumentsAndNoPayments() {
         NotificationInt notification = buildNotification(List.of());
         NotificationRecipientInt recipient = buildNotificationRecipient(List.of());
-        Campaign campaign = buildCampaign();
+        CampaignInt campaign = buildCampaign();
 
         InformalCommunication result = TemplateEngineMapper.mapToInformalCommunication(notification, recipient, campaign);
 
@@ -31,7 +31,7 @@ class TemplateEngineMapperTest {
         NotificationPaymentInfoInt payment = NotificationPaymentInfoInt.builder().build();
         NotificationInt notification = buildNotification(List.of(document));
         NotificationRecipientInt recipient = buildNotificationRecipient(List.of(payment));
-        Campaign campaign = buildCampaign();
+        CampaignInt campaign = buildCampaign();
 
         InformalCommunication result = TemplateEngineMapper.mapToInformalCommunication(notification, recipient, campaign);
 
@@ -49,7 +49,7 @@ class TemplateEngineMapperTest {
                         .language("DE")
                         .build()
         );
-        Campaign campaign = buildCampaign();
+        CampaignInt campaign = buildCampaign();
 
         InformalCommunication result = TemplateEngineMapper.mapToInformalCommunication(notification, recipient, campaign);
 
@@ -120,8 +120,8 @@ class TemplateEngineMapperTest {
                 .build();
     }
 
-    private Campaign buildCampaign() {
-        return Campaign.builder()
+    private CampaignInt buildCampaign() {
+        return CampaignInt.builder()
                 .campaignId("campaignId")
                 .senderId("senderId")
                 .title("title")

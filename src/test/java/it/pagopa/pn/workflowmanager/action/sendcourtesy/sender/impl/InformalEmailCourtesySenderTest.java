@@ -8,7 +8,7 @@ import it.pagopa.pn.workflowmanager.action.utils.AttachmentUtils;
 import it.pagopa.pn.workflowmanager.config.PnWorkflowManagerConfigs;
 import it.pagopa.pn.workflowmanager.dto.address.CourtesyDigitalAddressInt;
 import it.pagopa.pn.workflowmanager.dto.courtesy.CourtesySendOutcome;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.CommunicationType;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
@@ -70,7 +70,7 @@ class InformalEmailCourtesySenderTest {
                 .type(CourtesyDigitalAddressInt.COURTESY_DIGITAL_ADDRESS_TYPE_INT.EMAIL)
                 .address("a@b.it")
                 .build();
-        Campaign campaign = Campaign.builder().build();
+        CampaignInt campaign = CampaignInt.builder().build();
         when(campaignService.getCampaignByCampaignIdAndSenderId("c1", null)).thenReturn(campaign);
         when(templateGeneratorService.generateCourtesyEmailSubjectTemplate(notification, recipient)).thenReturn("subject");
         when(templateGeneratorService.generateCourtesyEmailBodyTemplate(notification, recipient, campaign)).thenReturn("body");
@@ -103,7 +103,7 @@ class InformalEmailCourtesySenderTest {
                 .type(CourtesyDigitalAddressInt.COURTESY_DIGITAL_ADDRESS_TYPE_INT.EMAIL)
                 .address("a@b.it")
                 .build();
-        Campaign campaign = Campaign.builder().build();
+        CampaignInt campaign = CampaignInt.builder().build();
         when(campaignService.getCampaignByCampaignIdAndSenderId("c1", null)).thenReturn(campaign);
         when(templateGeneratorService.generateCourtesyEmailSubjectTemplate(notification, recipient)).thenReturn("subject");
         when(templateGeneratorService.generateCourtesyEmailBodyTemplate(notification, recipient, campaign)).thenReturn("body");
@@ -135,9 +135,9 @@ class InformalEmailCourtesySenderTest {
                 .address("test@address.it")
                 .build();
 
-        when(campaignService.getCampaignByCampaignIdAndSenderId("c1", null)).thenReturn(Campaign.builder().build());
+        when(campaignService.getCampaignByCampaignIdAndSenderId("c1", null)).thenReturn(CampaignInt.builder().build());
         when(templateGeneratorService.generateCourtesyEmailSubjectTemplate(notification, recipient)).thenReturn("subject");
-        when(templateGeneratorService.generateCourtesyEmailBodyTemplate(notification, recipient, Campaign.builder().build())).thenReturn("body");
+        when(templateGeneratorService.generateCourtesyEmailBodyTemplate(notification, recipient, CampaignInt.builder().build())).thenReturn("body");
         when(configs.getEmailCourtesyRequiresAttachments()).thenReturn(false);
         when(retryableErrorClassifier.isRetryableTransportError(any(), any())).thenReturn(true);
         PnAuditLogEvent auditLogEvent = mock(PnAuditLogEvent.class);

@@ -3,9 +3,9 @@ package it.pagopa.pn.workflowmanager.action.utils;
 import it.pagopa.pn.workflowmanager.dto.address.DigitalAddressSourceInt;
 import it.pagopa.pn.workflowmanager.dto.address.InformalDigitalAddressInt;
 import it.pagopa.pn.workflowmanager.dto.address.PhysicalAddressInt;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.WorkFlowEntity;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.WorkflowInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.timeline.EventId;
 import it.pagopa.pn.workflowmanager.dto.timeline.TimelineEventId;
@@ -138,12 +138,12 @@ public class ChannelSenderUtils {
         );
     }
 
-    public List<String> resolveAttachmentsForChannel(NotificationInt notification, int recIndex, Campaign campaign, ChannelType channel) {
+    public List<String> resolveAttachmentsForChannel(NotificationInt notification, int recIndex, CampaignInt campaign, ChannelType channel) {
 
-        WorkFlowEntity currentWorkflowStep = campaign.getWorkflowByChannel(channel);
+        WorkflowInt currentWorkflowStep = campaign.getWorkflowByChannel(channel);
 
-        boolean includeAttachment = Boolean.TRUE.equals(currentWorkflowStep.getIncludeAttachment());
-        if (!includeAttachment) {
+        boolean sensitiveContent = Boolean.TRUE.equals(currentWorkflowStep.getSensitiveContent());
+        if (!sensitiveContent) {
             return List.of();
         }
         return attachmentUtils.retrieveAttachments(

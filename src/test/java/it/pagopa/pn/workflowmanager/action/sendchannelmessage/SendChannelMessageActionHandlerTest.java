@@ -3,7 +3,7 @@ package it.pagopa.pn.workflowmanager.action.sendchannelmessage;
 import it.pagopa.pn.workflowmanager.action.startworkflow.ChannelSender;
 import it.pagopa.pn.workflowmanager.action.startworkflow.ChannelSenderFactory;
 import it.pagopa.pn.workflowmanager.dto.address.DigitalAddressSourceInt;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationRecipientInt;
@@ -59,7 +59,7 @@ class SendChannelMessageActionHandlerTest {
     void sendChannelMessageAction_shouldPassCorrectParametersToChannelSender() {
         SendChannelMessageDetails details = createSendChannelMessageDetails();
         NotificationInt notification = createMockNotification();
-        Campaign campaign = createMockCampaign();
+        CampaignInt campaign = createMockCampaign();
 
         when(channelSenderFactory.getChannelSender(TEST_CHANNEL)).thenReturn(channelSender);
         when(notificationService.getInformalNotificationByIun(TEST_IUN)).thenReturn(notification);
@@ -99,8 +99,8 @@ class SendChannelMessageActionHandlerTest {
                 .build();
     }
 
-    private Campaign createMockCampaign() {
-        Campaign campaign = new Campaign();
+    private CampaignInt createMockCampaign() {
+        CampaignInt campaign = new CampaignInt();
         campaign.setCampaignId(TEST_CAMPAIGN_ID);
         return campaign;
     }

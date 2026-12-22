@@ -3,7 +3,7 @@ package it.pagopa.pn.workflowmanager.action.utils;
 import it.pagopa.pn.commons.exceptions.PnInternalException;
 import it.pagopa.pn.workflowmanager.config.PnWorkflowManagerConfigs;
 import it.pagopa.pn.workflowmanager.dto.address.PhysicalAddressInt;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.externalchannel.CategorizedAttachmentsResultInt;
@@ -102,7 +102,7 @@ public class PaperChannelUtils {
     }
 
     public void scheduleTimeoutForAnalogChannel(NotificationInt notification, int recIndex) {
-        Campaign campaign = campaignService.getCampaignByCampaignIdAndSenderId(notification.getCampaignId(), notification.getSender().getPaId());
+        CampaignInt campaign = campaignService.getCampaignByCampaignIdAndSenderId(notification.getCampaignId(), notification.getSender().getPaId());
         workflowUtils.scheduleTimeoutForCurrentChannel(notification.getIun(), recIndex, campaign, ChannelType.ANALOG);
     }
 
