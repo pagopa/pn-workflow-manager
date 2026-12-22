@@ -1,7 +1,7 @@
 package it.pagopa.pn.workflowmanager.service.impl;
 
 import it.pagopa.pn.commons.exceptions.PnInternalException;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationRecipientInt;
 import it.pagopa.pn.workflowmanager.dto.safestorage.DocumentType;
@@ -80,7 +80,7 @@ class SaveDocumentServiceImplTest {
 
         NotificationInt notification = NotificationInt.builder().iun("iun-123").build();
         NotificationRecipientInt recipient = NotificationRecipientInt.builder().taxId("tax-1").build();
-        Campaign campaign = Campaign.builder().campaignId("camp-1").senderId("sender-1").build();
+        CampaignInt campaign = CampaignInt.builder().campaignId("camp-1").senderId("sender-1").build();
 
         when(templateGeneratorService.generateCoverpageTemplate(notification, recipient, campaign)).thenReturn(fileBytes);
         when(safeStorageService.createAndUploadContent(any())).thenReturn(new FileCreationResponseInt("k1"));
@@ -110,7 +110,7 @@ class SaveDocumentServiceImplTest {
         byte[] fileBytes = "pdfcontent".getBytes(StandardCharsets.UTF_8);
         NotificationInt notification = NotificationInt.builder().iun("iun-999").build();
         NotificationRecipientInt recipient = NotificationRecipientInt.builder().taxId("tax-999").build();
-        Campaign campaign = Campaign.builder().campaignId("camp-1").senderId("sender-1").build();
+        CampaignInt campaign = CampaignInt.builder().campaignId("camp-1").senderId("sender-1").build();
         RuntimeException storageException = new RuntimeException("generation failed");
 
         when(templateGeneratorService.generateCoverpageTemplate(notification, recipient, campaign)).thenReturn(fileBytes);

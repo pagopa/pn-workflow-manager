@@ -2,10 +2,12 @@ package it.pagopa.pn.workflowmanager.middleware.externalclient.pnclient.ioconnec
 
 import it.pagopa.pn.workflowmanager.config.PnWorkflowManagerConfigs;
 import it.pagopa.pn.workflowmanager.dto.client.IoMessageRequest;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.WorkflowInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.*;
 import it.pagopa.pn.workflowmanager.generated.openapi.msclient.ioconnector.api.IoConnectorApi;
 import it.pagopa.pn.workflowmanager.generated.openapi.msclient.ioconnector.model.MessageRequest;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -196,9 +198,12 @@ class IoConnectorClientImplTest {
                                 )
                             .build())
                         .build())
-                .campaign(Campaign.builder()
+                .campaign(CampaignInt.builder()
                         .serviceId("service-id")
-                        .sensitiveContent(true)
+                        .workflow(List.of(WorkflowInt.builder()
+                                .channel(ChannelType.IO)
+                                .sensitiveContent(true)
+                                .build()))
                         .build())
                 .build();
     }

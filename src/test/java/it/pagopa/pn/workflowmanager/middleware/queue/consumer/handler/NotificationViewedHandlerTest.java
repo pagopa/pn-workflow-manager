@@ -4,8 +4,9 @@ import it.pagopa.pn.commons.log.PnAuditLogEventType;
 import it.pagopa.pn.workflowmanager.action.utils.TimelineUtils;
 import it.pagopa.pn.workflowmanager.action.utils.WorkflowUtils;
 import it.pagopa.pn.workflowmanager.dto.event.NotificationViewedInt;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.DesiredFeedbackType;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.WorkflowInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationRecipientInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationSenderInt;
@@ -75,7 +76,7 @@ class NotificationViewedHandlerTest {
     }
 
     @Test
-    void shouldPersistViewedAndScheduleWorkflowDoneForWebWhenStopOnViewed() {
+    void shouldPersistViewedAndScheduleWorkflowDoneForWebWhenReadFeedbackIsDesired() {
         Instant viewedAt = Instant.now();
         NotificationViewedInt payload = NotificationViewedInt.builder()
                 .iun("IUN_2")
@@ -93,10 +94,12 @@ class NotificationViewedHandlerTest {
                 .sentAt(Instant.now())
                 .build();
 
-        Campaign campaign = Campaign.builder()
+        CampaignInt campaign = CampaignInt.builder()
                 .campaignId("CMP_1")
                 .senderId("PA_1")
-                .stopOnViewed(true)
+                .workflow(List.of(WorkflowInt.builder()
+                        .desiredFeedback(Set.of(DesiredFeedbackType.READ))
+                        .build()))
                 .build();
 
         String viewedTimelineId = getInformalNotificationViewedTimelineElementId(1, "IUN_2", "WEB");
@@ -149,10 +152,12 @@ class NotificationViewedHandlerTest {
                 .sentAt(Instant.now())
                 .build();
 
-        Campaign campaign = Campaign.builder()
+        CampaignInt campaign = CampaignInt.builder()
                 .campaignId("CMP_2")
                 .senderId("PA_2")
-                .stopOnViewed(true)
+                .workflow(List.of(WorkflowInt.builder()
+                        .desiredFeedback(Set.of(DesiredFeedbackType.READ))
+                        .build()))
                 .build();
 
         String viewedTimelineId = getInformalNotificationViewedTimelineElementId(0, "IUN_3", "IO");

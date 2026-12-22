@@ -8,11 +8,11 @@ import it.pagopa.pn.workflowmanager.action.utils.WorkflowUtils;
 import it.pagopa.pn.workflowmanager.dto.address.DigitalAddressSourceInt;
 import it.pagopa.pn.workflowmanager.dto.address.InformalDigitalAddressInt;
 import it.pagopa.pn.workflowmanager.dto.client.IoMessageRequest;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationRecipientInt;
 import it.pagopa.pn.workflowmanager.dto.timeline.details.DigitalChannelsInt;
 import it.pagopa.pn.workflowmanager.middleware.externalclient.pnclient.ioconnector.IoConnectorClient;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
 import it.pagopa.pn.workflowmanager.service.AuditLogService;
 import it.pagopa.pn.workflowmanager.service.TemplateGeneratorService;
@@ -60,7 +60,7 @@ class IoChannelSenderTest {
         String iun = "IUN_123";
         NotificationInt notification = mock(NotificationInt.class);
         NotificationRecipientInt recipient0 = mock(NotificationRecipientInt.class);
-        Campaign campaign = mock(Campaign.class);
+        CampaignInt campaign = mock(CampaignInt.class);
 
         when(notification.getIun()).thenReturn(iun);
         when(notification.getRecipients()).thenReturn(List.of(recipient0));
@@ -105,7 +105,7 @@ class IoChannelSenderTest {
         // Scenario impossibile in teoria.
         NotificationInt notification = mock(NotificationInt.class);
         NotificationRecipientInt recipient = mock(NotificationRecipientInt.class);
-        Campaign campaign = mock(Campaign.class);
+        CampaignInt campaign = mock(CampaignInt.class);
 
         when(notification.getIun()).thenReturn("IUN_789");
         when(notification.getRecipients()).thenReturn(List.of(recipient));
@@ -120,7 +120,7 @@ class IoChannelSenderTest {
         String iun = "IUN_456";
         NotificationInt notification = mock(NotificationInt.class);
         NotificationRecipientInt recipient0 = mock(NotificationRecipientInt.class);
-        Campaign campaign = mock(Campaign.class);
+        CampaignInt campaign = mock(CampaignInt.class);
 
         when(notification.getIun()).thenReturn(iun);
         when(notification.getRecipients()).thenReturn(List.of(recipient0));

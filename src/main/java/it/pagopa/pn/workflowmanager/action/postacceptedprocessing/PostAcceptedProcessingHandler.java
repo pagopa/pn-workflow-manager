@@ -1,7 +1,7 @@
 package it.pagopa.pn.workflowmanager.action.postacceptedprocessing;
 
 import it.pagopa.pn.workflowmanager.action.utils.WorkflowUtils;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationRecipientInt;
@@ -26,7 +26,7 @@ public class PostAcceptedProcessingHandler {
 
     public void handle(String iun) {
         NotificationInt notification = notificationService.getInformalNotificationByIun(iun);
-        Campaign campaign = campaignService.getCampaignByCampaignIdAndSenderId(
+        CampaignInt campaign = campaignService.getCampaignByCampaignIdAndSenderId(
                 notification.getCampaignId(),
                 notification.getSender().getPaId()
         );
@@ -44,7 +44,7 @@ public class PostAcceptedProcessingHandler {
         }
     }
 
-    private ChannelType getFirstChannelForRecipientType(Campaign campaign, RecipientTypeInt recipientType) {
+    private ChannelType getFirstChannelForRecipientType(CampaignInt campaign, RecipientTypeInt recipientType) {
         return campaign.getWorkflowsByRecipientType(recipientType).getFirst().getChannel();
     }
 }

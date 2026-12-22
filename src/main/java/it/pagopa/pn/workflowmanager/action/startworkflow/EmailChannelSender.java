@@ -8,7 +8,7 @@ import it.pagopa.pn.workflowmanager.action.utils.ChannelSenderUtils;
 import it.pagopa.pn.workflowmanager.action.utils.WorkflowUtils;
 import it.pagopa.pn.workflowmanager.dto.address.DigitalAddressSourceInt;
 import it.pagopa.pn.workflowmanager.dto.address.InformalDigitalAddressInt;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationRecipientInt;
@@ -44,7 +44,7 @@ public class EmailChannelSender implements ChannelSender {
     }
 
     @Override
-    public void send(NotificationInt notification, Campaign campaign, int recIndex, DigitalAddressSourceInt addressSource) {
+    public void send(NotificationInt notification, CampaignInt campaign, int recIndex, DigitalAddressSourceInt addressSource) {
         log.info("Sending email notification - iun={} recIndex={} addressSource={} channel={}",
                 notification.getIun(), recIndex, addressSource, getChannelType());
         NotificationRecipientInt recipient = notification.getRecipients().get(recIndex);
@@ -56,7 +56,7 @@ public class EmailChannelSender implements ChannelSender {
         }
     }
 
-    private void handleMissingEmail(NotificationInt notification, Campaign campaign, int recIndex,
+    private void handleMissingEmail(NotificationInt notification, CampaignInt campaign, int recIndex,
                                     ChannelType channel, NotificationRecipientInt recipient) {
         log.info("Recipient email is not present - iun={} recIndex={}", notification.getIun(), recIndex);
         String requestId = ChannelSenderUtils.buildSendDigitalMessageSkipTimelineElementId(recIndex, notification.getIun(), channel);
@@ -69,7 +69,7 @@ public class EmailChannelSender implements ChannelSender {
         );
     }
 
-    private void handleEmailPresent(NotificationInt notification, Campaign campaign, int recIndex,
+    private void handleEmailPresent(NotificationInt notification, CampaignInt campaign, int recIndex,
                                     ChannelType channel,
                                     NotificationRecipientInt recipient,
                                     DigitalAddressSourceInt addressSource) {

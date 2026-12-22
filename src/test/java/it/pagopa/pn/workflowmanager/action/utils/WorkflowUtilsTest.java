@@ -4,10 +4,7 @@ import it.pagopa.pn.workflowmanager.dto.action.common.ActionType;
 import it.pagopa.pn.workflowmanager.dto.action.details.NotHandledDetails;
 import it.pagopa.pn.workflowmanager.dto.action.details.StartWorkflowDetails;
 import it.pagopa.pn.workflowmanager.dto.action.details.WorkflowDoneDetails;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.DesiredFeedbackType;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.WorkFlowEntity;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.*;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.RecipientTypeInt;
 import it.pagopa.pn.workflowmanager.exceptions.PnWorkflowException;
 import it.pagopa.pn.workflowmanager.service.SchedulerService;
@@ -41,11 +38,11 @@ class WorkflowUtilsTest {
     void shouldScheduleWithoutErrorsWhenTimeoutIsDefinedForCurrentChannel() {
         String iun = "IUN_123";
         int recIndex = 0;
-        WorkFlowEntity workflowEntity = createWorkflowEntity(ChannelType.IO, Set.of(RecipientTypeInt.PF));
+        WorkflowInt workflowEntity = createWorkflowEntity(ChannelType.IO, Set.of(RecipientTypeInt.PF));
         workflowEntity.setTimeout(Duration.ofMinutes(10));
-        WorkFlowEntity secondEntity = createWorkflowEntity(ChannelType.PEC, Set.of(RecipientTypeInt.PF));
+        WorkflowInt secondEntity = createWorkflowEntity(ChannelType.PEC, Set.of(RecipientTypeInt.PF));
 
-        Campaign campaign = Campaign.builder()
+        CampaignInt campaign = CampaignInt.builder()
                 .workflow(List.of(secondEntity, workflowEntity))
                 .build();
 
@@ -64,7 +61,7 @@ class WorkflowUtilsTest {
     void shouldNotThrowWhenTimeoutIsNullForCurrentChannel() {
         String iun = "IUN_123";
         int recIndex = 0;
-        Campaign campaign = Campaign.builder()
+        CampaignInt campaign = CampaignInt.builder()
                 .workflow(List.of(createWorkflowEntity(ChannelType.IO, Set.of(RecipientTypeInt.PF))))
                 .build();
 
@@ -76,8 +73,8 @@ class WorkflowUtilsTest {
     void shouldThrowPnWorkflowExceptionWhenNoWorkflowEntityMatchesChannel() {
         String iun = "IUN_123";
         int recIndex = 0;
-        WorkFlowEntity workflowEntity = createWorkflowEntity(ChannelType.PEC, Set.of(RecipientTypeInt.PF));
-        Campaign campaign = Campaign.builder()
+        WorkflowInt workflowEntity = createWorkflowEntity(ChannelType.PEC, Set.of(RecipientTypeInt.PF));
+        CampaignInt campaign = CampaignInt.builder()
                 .workflow(List.of(workflowEntity))
                 .build();
 
@@ -92,7 +89,7 @@ class WorkflowUtilsTest {
         String iun = "IUN_123";
         int recIndex = 0;
 
-        Campaign campaign = Campaign.builder()
+        CampaignInt campaign = CampaignInt.builder()
                 .workflow(null)
                 .build();
 
@@ -105,12 +102,12 @@ class WorkflowUtilsTest {
         ChannelType channel = ChannelType.PEC;
         DesiredFeedbackType desiredFeedback = DesiredFeedbackType.RECEIVED;
 
-        WorkFlowEntity workFlow = WorkFlowEntity.builder()
+        WorkflowInt workFlow = WorkflowInt.builder()
                 .desiredFeedback(Set.of(desiredFeedback))
                 .channel(channel)
                 .build();
 
-        Campaign campaign = Campaign.builder()
+        CampaignInt campaign = CampaignInt.builder()
                 .workflow(List.of(workFlow))
                 .build();
 
@@ -127,12 +124,12 @@ class WorkflowUtilsTest {
         ChannelType channel = ChannelType.PEC;
         DesiredFeedbackType desiredFeedback = DesiredFeedbackType.RECEIVED;
 
-        WorkFlowEntity workFlow = WorkFlowEntity.builder()
+        WorkflowInt workFlow = WorkflowInt.builder()
                 .desiredFeedback(Set.of(desiredFeedback))
                 .channel(channel)
                 .build();
 
-        Campaign campaign = Campaign.builder()
+        CampaignInt campaign = CampaignInt.builder()
                 .workflow(List.of(workFlow))
                 .build();
 
@@ -148,12 +145,12 @@ class WorkflowUtilsTest {
         // Arrange
         DesiredFeedbackType desiredFeedback = DesiredFeedbackType.RECEIVED;
 
-        WorkFlowEntity workFlow = WorkFlowEntity.builder()
+        WorkflowInt workFlow = WorkflowInt.builder()
                 .desiredFeedback(Set.of(desiredFeedback))
                 .channel(ChannelType.EMAIL)
                 .build();
 
-        Campaign campaign = Campaign.builder()
+        CampaignInt campaign = CampaignInt.builder()
                 .workflow(List.of(workFlow))
                 .build();
 
@@ -164,7 +161,7 @@ class WorkflowUtilsTest {
     @Test
     void isDesiredFeedbackShouldThrowsPnWorkflowExceptionWhenWorkflowIsEmpty() {
         // Arrange
-        Campaign campaign = Campaign.builder()
+        CampaignInt campaign = CampaignInt.builder()
                 .workflow(List.of())
                 .build();
 
@@ -177,12 +174,12 @@ class WorkflowUtilsTest {
     void isDesiredFeedbackShouldReturnFalseWhenWorkflowDoesNotHaveDesiredFeedbacks() {
         // EMPTY desiredFeedback set
         // Arrange
-        WorkFlowEntity workFlow = WorkFlowEntity.builder()
+        WorkflowInt workFlow = WorkflowInt.builder()
                 .desiredFeedback(Set.of())
                 .channel(ChannelType.PEC)
                 .build();
 
-        Campaign campaign = Campaign.builder()
+        CampaignInt campaign = CampaignInt.builder()
                 .workflow(List.of(workFlow))
                 .build();
 
@@ -206,7 +203,7 @@ class WorkflowUtilsTest {
     @Test
     void advanceWorkflowShouldScheduleEndWorkflowWhenNoNextChannelFound() {
         // Arrange
-        Campaign campaign = Campaign.builder()
+        CampaignInt campaign = CampaignInt.builder()
                 .workflow(List.of(createWorkflowEntity(ChannelType.EMAIL, Set.of(RecipientTypeInt.PF))))
                 .build();
         String iun = "IUN_123";
@@ -234,7 +231,7 @@ class WorkflowUtilsTest {
 
     @Test
     void advanceWorkflowShouldScheduleNextChannelWhenNextChannelExists() {
-        Campaign campaign = createCampaignWithMultipleChannels(List.of(ChannelType.IO, ChannelType.EMAIL));
+        CampaignInt campaign = createCampaignWithMultipleChannels(List.of(ChannelType.IO, ChannelType.EMAIL));
         String iun = "IUN_123";
         int recIndex = 0;
         ChannelType currentChannel = ChannelType.IO;
@@ -286,18 +283,18 @@ class WorkflowUtilsTest {
         assertEquals(DesiredFeedbackType.SENT, workflowDoneDetailsArgumentCaptor.getValue().getCompletionFeedback());
     }
 
-    private Campaign createCampaignWithMultipleChannels(List<ChannelType> channels) {
-        List<WorkFlowEntity> workflow = channels.stream()
+    private CampaignInt createCampaignWithMultipleChannels(List<ChannelType> channels) {
+        List<WorkflowInt> workflow = channels.stream()
                 .map(channel -> createWorkflowEntity(channel, Set.of(RecipientTypeInt.PF)))
                 .toList();
 
-        return Campaign.builder()
+        return CampaignInt.builder()
                 .workflow(workflow)
                 .build();
     }
 
-    private WorkFlowEntity createWorkflowEntity(ChannelType channel, Set<RecipientTypeInt> recipientTypes) {
-        return WorkFlowEntity.builder()
+    private WorkflowInt createWorkflowEntity(ChannelType channel, Set<RecipientTypeInt> recipientTypes) {
+        return WorkflowInt.builder()
                 .channel(channel)
                 .recipientType(recipientTypes)
                 .build();

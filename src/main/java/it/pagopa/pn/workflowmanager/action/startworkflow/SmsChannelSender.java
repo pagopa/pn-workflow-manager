@@ -8,7 +8,7 @@ import it.pagopa.pn.workflowmanager.action.utils.ChannelSenderUtils;
 import it.pagopa.pn.workflowmanager.action.utils.WorkflowUtils;
 import it.pagopa.pn.workflowmanager.dto.address.DigitalAddressSourceInt;
 import it.pagopa.pn.workflowmanager.dto.address.InformalDigitalAddressInt;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.externalchannel.ExternalChannelEventType;
@@ -41,7 +41,7 @@ public class SmsChannelSender implements ChannelSender {
     }
 
     @Override
-    public void send(NotificationInt notification, Campaign campaign, int recIndex, DigitalAddressSourceInt addressSource) {
+    public void send(NotificationInt notification, CampaignInt campaign, int recIndex, DigitalAddressSourceInt addressSource) {
         log.info("Sending sms notification - iun={} recIndex={} addressSource={} channel={}",
                 notification.getIun(), recIndex, addressSource, getChannelType());
         if (addressSource == DigitalAddressSourceInt.NONE) {
@@ -51,7 +51,7 @@ public class SmsChannelSender implements ChannelSender {
         }
     }
 
-    private void handleMissingPhoneNumber(NotificationInt notification, Campaign campaign, int recIndex) {
+    private void handleMissingPhoneNumber(NotificationInt notification, CampaignInt campaign, int recIndex) {
         log.info("Recipient phone number is not present - iun={} recIndex={}", notification.getIun(), recIndex);
 
         String requestId = ChannelSenderUtils.buildSendDigitalMessageSkipTimelineElementId(recIndex, notification.getIun(), getChannelType());
@@ -61,7 +61,7 @@ public class SmsChannelSender implements ChannelSender {
         workflowUtils.advanceWorkflow(notification.getIun(), recIndex, getChannelType(), campaign, notification.getRecipients().get(recIndex).getRecipientType());
     }
 
-    private void handlePhoneNumberPresent(NotificationInt notification, Campaign campaign, int recIndex, DigitalAddressSourceInt addressSource) {
+    private void handlePhoneNumberPresent(NotificationInt notification, CampaignInt campaign, int recIndex, DigitalAddressSourceInt addressSource) {
         log.info("Recipient phone number is present - iun={} recIndex={}", notification.getIun(), recIndex);
 
         String requestId = ChannelSenderUtils.buildSendDigitalMessageEventId(notification.getIun(), recIndex, getChannelType(), FIRST_ATTEMPT);

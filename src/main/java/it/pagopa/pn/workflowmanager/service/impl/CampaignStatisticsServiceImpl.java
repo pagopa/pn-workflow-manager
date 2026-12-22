@@ -33,10 +33,10 @@ public class CampaignStatisticsServiceImpl implements CampaignStatisticsService 
                             .getByCampaignIdAndSenderId(campaignId, xPagopaPnCxId);
 
                     if (campaign == null) {
-                        log.warn("Campaign not found for campaignId={} senderId={}",
+                        log.warn("CampaignInt not found for campaignId={} senderId={}",
                                 campaignId, xPagopaPnCxId);
                         return new PnCampaignNotFoundException(
-                                "Campaign with id: " + campaignId + " Not Found");
+                                "CampaignInt with id: " + campaignId + " Not Found");
                     }
 
                     log.warn("Statistics not found for campaignId={} senderId={}",

@@ -15,7 +15,7 @@ import java.util.Optional;
 @Builder(toBuilder = true)
 @NoArgsConstructor
 @AllArgsConstructor
-public class Campaign {
+public class CampaignInt {
     private String campaignId;
     private String senderId;
     private String title;
@@ -23,16 +23,21 @@ public class Campaign {
     private OffsetDateTime startDate;
     private OffsetDateTime endDate;
     private CampaignStatus status;
+    private IOInfoInt ioInfo;
     private String senderContact;
     private String serviceId;
     private String serviceName;
-    private Boolean sensitiveContent;
-    private Boolean stopOnViewed;
     private String taxonomyCode;
-    private Boolean stopOnPaid;
-    private List<WorkFlowEntity> workflow;
+    private List<WorkflowInt> workflow;
 
-    public WorkFlowEntity getWorkflowByChannel(ChannelType channelType) {
+    public boolean hasDesiredFeedback(DesiredFeedbackType desiredFeedback) {
+        return workflow != null && workflow.stream()
+                .map(WorkflowInt::getDesiredFeedback)
+                .filter(java.util.Objects::nonNull)
+                .anyMatch(feedbacks -> feedbacks.contains(desiredFeedback));
+    }
+
+    public WorkflowInt getWorkflowByChannel(ChannelType channelType) {
         if(workflow == null) {
             throw new PnWorkflowException(String.format("No workflow configured for campaignId %s", campaignId));
         }
@@ -43,12 +48,12 @@ public class Campaign {
                 .orElseThrow(() -> new PnWorkflowException(String.format("No workflow step found for channel %s in campaignId %s", channelType, campaignId)));
     }
 
-    public List<WorkFlowEntity> getWorkflowsByRecipientType(RecipientTypeInt recipientType) {
+    public List<WorkflowInt> getWorkflowsByRecipientType(RecipientTypeInt recipientType) {
         if(workflow == null) {
             throw new PnWorkflowException(String.format("No workflow configured for campaignId %s", campaignId));
         }
 
-        List<WorkFlowEntity> filteredWorkflows = workflow.stream()
+        List<WorkflowInt> filteredWorkflows = workflow.stream()
                 .filter(workFlowEntity -> workFlowEntity.getRecipientType() != null && workFlowEntity.getRecipientType().contains(recipientType))
                 .toList();
 
@@ -60,7 +65,7 @@ public class Campaign {
     }
 
     public Optional<NextChannel> getNextChannel(ChannelType channelType, RecipientTypeInt recipientType) {
-        List<WorkFlowEntity> filteredSteps = getWorkflowsByRecipientType(recipientType);
+        List<WorkflowInt> filteredSteps = getWorkflowsByRecipientType(recipientType);
 
         for (int i = 0; i < filteredSteps.size(); i++) {
             if (filteredSteps.get(i).getChannel().equals(channelType)) {

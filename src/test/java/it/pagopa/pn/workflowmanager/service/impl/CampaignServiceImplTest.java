@@ -1,7 +1,7 @@
 package it.pagopa.pn.workflowmanager.service.impl;
 
 import it.pagopa.pn.commons.exceptions.PnInternalException;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignStatus;
 import it.pagopa.pn.workflowmanager.middleware.externalclient.pnclient.campaign.PnCampaignClient;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,7 +33,7 @@ class CampaignServiceImplTest {
 
     @Test
     void getCampaignByCampaignIdAndSenderIdShouldReturnCampaignWhenStatusInProgress() {
-        Campaign expected = Campaign.builder()
+        CampaignInt expected = CampaignInt.builder()
                 .campaignId(TEST_CAMPAIGN_ID)
                 .senderId(TEST_SENDER_ID)
                 .title("Title")
@@ -41,7 +41,7 @@ class CampaignServiceImplTest {
                 .build();
         when(pnCampaignClient.getCampaign(TEST_CAMPAIGN_ID, TEST_SENDER_ID)).thenReturn(expected);
 
-        Campaign result = service.getCampaignByCampaignIdAndSenderId(TEST_CAMPAIGN_ID, TEST_SENDER_ID);
+        CampaignInt result = service.getCampaignByCampaignIdAndSenderId(TEST_CAMPAIGN_ID, TEST_SENDER_ID);
 
         assertNotNull(result);
         assertEquals(TEST_CAMPAIGN_ID, result.getCampaignId());
@@ -51,7 +51,7 @@ class CampaignServiceImplTest {
 
     @Test
     void getCampaignByCampaignIdAndSenderIdShouldThrowWhenStatusIsNotInProgress() {
-        Campaign draftCampaign = Campaign.builder()
+        CampaignInt draftCampaign = CampaignInt.builder()
                 .campaignId(TEST_CAMPAIGN_ID)
                 .senderId(TEST_SENDER_ID)
                 .status(CampaignStatus.DRAFT)

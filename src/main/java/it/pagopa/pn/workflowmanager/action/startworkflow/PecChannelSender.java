@@ -9,7 +9,7 @@ import it.pagopa.pn.workflowmanager.action.utils.ChannelSenderUtils;
 import it.pagopa.pn.workflowmanager.action.utils.WorkflowUtils;
 import it.pagopa.pn.workflowmanager.dto.address.DigitalAddressSourceInt;
 import it.pagopa.pn.workflowmanager.dto.address.InformalDigitalAddressInt;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationRecipientInt;
@@ -45,7 +45,7 @@ public class PecChannelSender implements ChannelSender {
     }
 
     @Override
-    public void send(NotificationInt notification, Campaign campaign, int recIndex, DigitalAddressSourceInt addressSource) {
+    public void send(NotificationInt notification, CampaignInt campaign, int recIndex, DigitalAddressSourceInt addressSource) {
         log.info("Sending pec notification - iun={} recIndex={} addressSource={} channel={}",
                 notification.getIun(), recIndex, addressSource, getChannelType());
         NotificationRecipientInt recipient = notification.getRecipients().get(recIndex);
@@ -57,8 +57,8 @@ public class PecChannelSender implements ChannelSender {
         }
     }
 
-    private void handleMissingPec(NotificationInt notification, Campaign campaign, int recIndex,
-                                    ChannelType channel, NotificationRecipientInt recipient) {
+    private void handleMissingPec(NotificationInt notification, CampaignInt campaign, int recIndex,
+                                  ChannelType channel, NotificationRecipientInt recipient) {
         log.info("Recipient pec is not present - iun={} recIndex={}", notification.getIun(), recIndex);
         String requestId = ChannelSenderUtils.buildSendDigitalMessageSkipTimelineElementId(recIndex, notification.getIun(), channel);
         channelSenderUtils.saveSendDigitalMessageSkipElement(
@@ -70,7 +70,7 @@ public class PecChannelSender implements ChannelSender {
         );
     }
 
-    private void handlePecPresent(NotificationInt notification, Campaign campaign, int recIndex, ChannelType channel, NotificationRecipientInt recipient, DigitalAddressSourceInt addressSource) {
+    private void handlePecPresent(NotificationInt notification, CampaignInt campaign, int recIndex, ChannelType channel, NotificationRecipientInt recipient, DigitalAddressSourceInt addressSource) {
         log.info("Sending pec for notification {} to recipient {} addressSource={}", notification.getIun(), recIndex, addressSource);
 
         String timelineId = ChannelSenderUtils.buildSendDigitalMessageEventId(notification.getIun(), recIndex, getChannelType(), FIRST_ATTEMPT);

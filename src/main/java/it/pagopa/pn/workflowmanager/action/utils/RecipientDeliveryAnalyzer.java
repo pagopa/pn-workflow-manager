@@ -1,8 +1,8 @@
 package it.pagopa.pn.workflowmanager.action.utils;
 
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.WorkFlowEntity;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.WorkflowInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.RecipientTypeInt;
 import it.pagopa.pn.workflowmanager.dto.timeline.TimelineElementInternal;
 import it.pagopa.pn.workflowmanager.dto.timeline.details.DigitalChannelsInt;
@@ -36,7 +36,7 @@ public class RecipientDeliveryAnalyzer {
     );
 
     public RecipientDeliveryInfo getDeliveryInfo(List<TimelineElementInternal> timelineElements,
-                                                 Campaign campaign,
+                                                 CampaignInt campaign,
                                                  int recIndex, RecipientTypeInt recipientType) {
         Optional<String> reachedElementId = timelineUtils.findFirstReachedElementId(timelineElements, recIndex);
         if (reachedElementId.isPresent()) {
@@ -51,12 +51,12 @@ public class RecipientDeliveryAnalyzer {
     private boolean isRecipientUndeliverable(
             List<TimelineElementInternal> timelineElements,
             int recIndex,
-            Campaign campaign,
+            CampaignInt campaign,
             RecipientTypeInt recipientType
     ) {
         List<ChannelType> activeChannels = campaign.getWorkflowsByRecipientType(recipientType)
                 .stream()
-                .map(WorkFlowEntity::getChannel)
+                .map(WorkflowInt::getChannel)
                 .toList();
 
 

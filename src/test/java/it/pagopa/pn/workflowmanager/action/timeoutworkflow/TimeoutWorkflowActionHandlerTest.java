@@ -2,11 +2,11 @@ package it.pagopa.pn.workflowmanager.action.timeoutworkflow;
 
 import it.pagopa.pn.workflowmanager.action.utils.WorkflowUtils;
 import it.pagopa.pn.workflowmanager.dto.action.details.TimeoutWorkflowDetails;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationRecipientInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationSenderInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.RecipientTypeInt;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
 import it.pagopa.pn.workflowmanager.service.CampaignService;
 import it.pagopa.pn.workflowmanager.service.NotificationService;
@@ -55,7 +55,7 @@ class TimeoutWorkflowActionHandlerTest {
         // Arrange
         TimeoutWorkflowDetails details = createTimeoutWorkflowDetails();
         NotificationInt notification = createMockNotification();
-        Campaign campaign = createMockCampaign();
+        CampaignInt campaign = createMockCampaign();
 
         when(notificationService.getInformalNotificationByIun(TEST_IUN)).thenReturn(notification);
         when(campaignService.getCampaignByCampaignIdAndSenderId(TEST_CAMPAIGN_ID, TEST_PA_ID)).thenReturn(campaign);
@@ -93,8 +93,8 @@ class TimeoutWorkflowActionHandlerTest {
                 .build();
     }
 
-    private Campaign createMockCampaign() {
-        return Campaign.builder()
+    private CampaignInt createMockCampaign() {
+        return CampaignInt.builder()
                 .campaignId(TEST_CAMPAIGN_ID)
                 .build();
     }

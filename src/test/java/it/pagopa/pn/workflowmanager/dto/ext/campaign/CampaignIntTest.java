@@ -11,12 +11,12 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class CampaignTest {
+class CampaignIntTest {
 
     @Test
     void getNextChannel_shouldReturnNextChannel_whenCurrentChannelExistsAndNotLast() {
         // Arrange
-        Campaign campaign = createCampaignWithMultipleChannels(
+        CampaignInt campaign = createCampaignWithMultipleChannels(
                 List.of(ChannelType.IO, ChannelType.EMAIL, ChannelType.SMS)
         );
 
@@ -34,7 +34,7 @@ class CampaignTest {
     @Test
     void getNextChannel_shouldReturnEmpty_whenCurrentChannelIsLast() {
         // Arrange
-        Campaign campaign = createCampaignWithMultipleChannels(
+        CampaignInt campaign = createCampaignWithMultipleChannels(
                 List.of(ChannelType.IO, ChannelType.EMAIL, ChannelType.SMS)
         );
 
@@ -50,7 +50,7 @@ class CampaignTest {
     @Test
     void getNextChannel_shouldReturnEmpty_whenCurrentChannelNotFound() {
         // Arrange
-        Campaign campaign = createCampaignWithMultipleChannels(
+        CampaignInt campaign = createCampaignWithMultipleChannels(
                 List.of(ChannelType.IO, ChannelType.EMAIL)
         );
 
@@ -66,7 +66,7 @@ class CampaignTest {
     @Test
     void getNextChannel_shouldReturnNextChannel_whenMultipleStepsExist() {
         // Arrange
-        Campaign campaign = createCampaignWithMultipleChannels(
+        CampaignInt campaign = createCampaignWithMultipleChannels(
                 List.of(ChannelType.IO, ChannelType.EMAIL, ChannelType.SMS, ChannelType.ANALOG)
         );
 
@@ -84,12 +84,12 @@ class CampaignTest {
     @Test
     void getNextChannel_shouldFilterByRecipientType_PF() {
         // Arrange
-        List<WorkFlowEntity> workflow = List.of(
+        List<WorkflowInt> workflow = List.of(
                 createWorkflowEntity(ChannelType.IO, Set.of(RecipientTypeInt.PF)),
                 createWorkflowEntity(ChannelType.EMAIL, Set.of(RecipientTypeInt.PG)),
                 createWorkflowEntity(ChannelType.SMS, Set.of(RecipientTypeInt.PF))
         );
-        Campaign campaign = Campaign.builder().workflow(workflow).build();
+        CampaignInt campaign = CampaignInt.builder().workflow(workflow).build();
 
         // Act
         Optional<NextChannel> result = campaign.getNextChannel(
@@ -105,12 +105,12 @@ class CampaignTest {
     @Test
     void getNextChannel_shouldFilterByRecipientType_PG() {
         // Arrange
-        List<WorkFlowEntity> workflow = List.of(
+        List<WorkflowInt> workflow = List.of(
                 createWorkflowEntity(ChannelType.IO, Set.of(RecipientTypeInt.PG)),
                 createWorkflowEntity(ChannelType.EMAIL, Set.of(RecipientTypeInt.PF)),
                 createWorkflowEntity(ChannelType.SMS, Set.of(RecipientTypeInt.PG))
         );
-        Campaign campaign = Campaign.builder().workflow(workflow).build();
+        CampaignInt campaign = CampaignInt.builder().workflow(workflow).build();
 
         // Act
         Optional<NextChannel> result = campaign.getNextChannel(
@@ -126,12 +126,12 @@ class CampaignTest {
     @Test
     void getNextChannel_shouldHandleMixedRecipientTypes() {
         // Arrange
-        List<WorkFlowEntity> workflow = List.of(
+        List<WorkflowInt> workflow = List.of(
                 createWorkflowEntity(ChannelType.IO, Set.of(RecipientTypeInt.PF, RecipientTypeInt.PG)),
                 createWorkflowEntity(ChannelType.EMAIL, Set.of(RecipientTypeInt.PF, RecipientTypeInt.PG)),
                 createWorkflowEntity(ChannelType.SMS, Set.of(RecipientTypeInt.PF))
         );
-        Campaign campaign = Campaign.builder().workflow(workflow).build();
+        CampaignInt campaign = CampaignInt.builder().workflow(workflow).build();
 
         // Act - Test with PF
         Optional<NextChannel> resultPF = campaign.getNextChannel(
@@ -147,7 +147,7 @@ class CampaignTest {
     @Test
     void getNextChannel_shouldReturnEmpty_whenWorkflowHasOnlyOneChannel() {
         // Arrange
-        Campaign campaign = createCampaignWithMultipleChannels(
+        CampaignInt campaign = createCampaignWithMultipleChannels(
                 List.of(ChannelType.IO)
         );
 
@@ -163,7 +163,7 @@ class CampaignTest {
     @Test
     void getNextChannel_shouldThrowException_whenWorkflowIsEmpty() {
         // Arrange
-        Campaign campaign = Campaign.builder()
+        CampaignInt campaign = CampaignInt.builder()
                 .workflow(List.of())
                 .build();
 
@@ -176,7 +176,7 @@ class CampaignTest {
     @Test
     void getNextChannel_shouldThrowException_whenNoStepsForRecipientType() {
         // Arrange
-        Campaign campaign = createCampaignWithMultipleChannels(
+        CampaignInt campaign = createCampaignWithMultipleChannels(
                 List.of(ChannelType.IO, ChannelType.EMAIL)
         );
 
@@ -189,7 +189,7 @@ class CampaignTest {
     @Test
     void getNextChannel_shouldHandleFirstChannel() {
         // Arrange
-        Campaign campaign = createCampaignWithMultipleChannels(
+        CampaignInt campaign = createCampaignWithMultipleChannels(
                 List.of(ChannelType.IO, ChannelType.EMAIL, ChannelType.SMS)
         );
 
@@ -207,12 +207,12 @@ class CampaignTest {
     @Test
     void getNextChannel_shouldReturnEmpty_whenCurrentChannelIsLastForRecipientType() {
         // Arrange
-        List<WorkFlowEntity> workflow = List.of(
+        List<WorkflowInt> workflow = List.of(
                 createWorkflowEntity(ChannelType.IO, Set.of(RecipientTypeInt.PF)),
                 createWorkflowEntity(ChannelType.EMAIL, Set.of(RecipientTypeInt.PF)),
                 createWorkflowEntity(ChannelType.SMS, Set.of(RecipientTypeInt.PG))
         );
-        Campaign campaign = Campaign.builder().workflow(workflow).build();
+        CampaignInt campaign = CampaignInt.builder().workflow(workflow).build();
 
         // Act
         Optional<NextChannel> result = campaign.getNextChannel(
@@ -223,18 +223,18 @@ class CampaignTest {
         Assertions.assertFalse(result.isPresent());
     }
 
-    private Campaign createCampaignWithMultipleChannels(List<ChannelType> channels) {
-        List<WorkFlowEntity> workflow = channels.stream()
+    private CampaignInt createCampaignWithMultipleChannels(List<ChannelType> channels) {
+        List<WorkflowInt> workflow = channels.stream()
                 .map(channel -> createWorkflowEntity(channel, Set.of(RecipientTypeInt.PF)))
                 .toList();
 
-        return Campaign.builder()
+        return CampaignInt.builder()
                 .workflow(workflow)
                 .build();
     }
 
-    private WorkFlowEntity createWorkflowEntity(ChannelType channel, Set<RecipientTypeInt> recipientTypes) {
-        return WorkFlowEntity.builder()
+    private WorkflowInt createWorkflowEntity(ChannelType channel, Set<RecipientTypeInt> recipientTypes) {
+        return WorkflowInt.builder()
                 .channel(channel)
                 .recipientType(recipientTypes)
                 .build();

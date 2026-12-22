@@ -1,15 +1,10 @@
 package it.pagopa.pn.workflowmanager.service.mapper;
 
-import it.pagopa.pn.commons.db.campaign.entity.CampaignEntity;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.*;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignStatus;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.DesiredFeedbackType;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.WorkFlowEntity;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.RecipientTypeInt;
-import it.pagopa.pn.workflowmanager.generated.openapi.msclient.campaign.model.Contact;
-import it.pagopa.pn.workflowmanager.generated.openapi.msclient.campaign.model.GetCampaign200Response;
-import it.pagopa.pn.workflowmanager.generated.openapi.msclient.campaign.model.Workflow;
-import it.pagopa.pn.workflowmanager.generated.openapi.msclient.campaign.model.WorkflowStep;
+import it.pagopa.pn.workflowmanager.generated.openapi.msclient.campaign.model.*;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
@@ -22,13 +17,13 @@ import java.util.stream.Stream;
 
 @Component
 public class CampaignMapper {
-    public Campaign toInternalCampaign(CampaignEntity entity) {
+    public CampaignInt toInternalCampaign(Campaign entity) {
         if (entity == null) {
             return null;
         }
-        return Campaign.builder()
+        return CampaignInt.builder()
                 .campaignId(entity.getCampaignId())
-                .senderId(entity.getSenderId())
+                .senderId(entity.getSenderId().toString())
                 .title(entity.getTitle())
                 .descriptionScope(entity.getDescriptionScope())
                 .startDate(entity.getStartDate() != null ?
@@ -37,23 +32,23 @@ public class CampaignMapper {
                         OffsetDateTime.ofInstant(entity.getEndDate(), ZoneId.of("UTC")) : null)
                 .status(entity.getStatus() != null ?
                         CampaignStatus.valueOf(entity.getStatus().name()) : null)
-                .senderContact(entity.getSenderContact())
-                .serviceId(entity.getServiceId())
-                .serviceName(entity.getServiceName())
-                .sensitiveContent(entity.getSensitiveContent())
-                .stopOnViewed(entity.getStopOnViewed())
-                .stopOnPaid(entity.getStopOnPaid())
+                .senderContact(mapSenderContact(entity.getSenderContacts()))
+                .ioInfo(IOInfoInt.builder()
+                        .serviceId(entity.getIoInfo().getServiceId())
+                        .serviceName(entity.getIoInfo().getServiceName())
+                        .build())
                 .taxonomyCode(entity.getTaxonomyCode())
                 .workflow(mapDbWorkflow(entity.getWorkflow()))
                 .build();
     }
 
-    public Campaign toInternalCampaign(GetCampaign200Response campaign) {
+    public CampaignInt toInternalCampaign(GetCampaign200Response campaign) {
         if (campaign == null) {
             return null;
         }
         Workflow workflow = campaign.getWorkflow();
-        return Campaign.builder()
+        assert campaign.getIoInfo() != null;
+        return CampaignInt.builder()
                 .campaignId(campaign.getCampaignId())
                 .senderId(campaign.getSenderId() != null ? campaign.getSenderId().toString() : null)
                 .title(campaign.getTitle())
@@ -62,29 +57,29 @@ public class CampaignMapper {
                 .endDate(campaign.getEndDate() != null ? OffsetDateTime.ofInstant(campaign.getEndDate(), ZoneId.of("UTC")) : null)
                 .status(campaign.getStatus() != null ? CampaignStatus.valueOf(campaign.getStatus().name()) : null)
                 .senderContact(mapSenderContact(campaign.getSenderContacts()))
-                .serviceId(campaign.getServiceId())
+                .ioInfo(IOInfoInt.builder()
+                        .serviceId(campaign.getIoInfo().getServiceId())
+                        .serviceName(campaign.getIoInfo().getServiceName())
+                        .build())
                 .taxonomyCode(campaign.getTaxonomyCode())
-                .stopOnViewed(workflow != null ? workflow.getStopOnViewed() : null)
-                .stopOnPaid(workflow != null ? workflow.getStopOnPaid() : null)
-                .sensitiveContent(mapSensitiveContent(workflow))
                 .workflow(mapWorkflow(workflow))
                 .build();
     }
 
-    private List<WorkFlowEntity> mapDbWorkflow(List<it.pagopa.pn.commons.db.campaign.entity.WorkflowEntity> workflow) {
+    private List<WorkflowInt> mapDbWorkflow(Workflow workflow) {
         if (workflow == null) {
             return null;
         }
-        return workflow.stream()
-                .map(w -> WorkFlowEntity.builder()
+        return workflow.getSteps().stream()
+                .map(w -> WorkflowInt.builder()
                         .channel(w.getChannel() != null ?
                                 it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType.valueOf(w.getChannel().name()) : null)
                         .recipientType(w.getRecipientType() != null ?
                                 w.getRecipientType().stream()
                                         .map(rt -> RecipientTypeInt.valueOf(rt.name()))
                                         .collect(Collectors.toSet()) : null)
-                        .timeout(w.getTimeout())
-                        .includeAttachment(w.getIncludeAttachment())
+                        .timeout(w.getTimeout() != null ? Duration.parse(w.getTimeout()) : null)
+                        .sensitiveContent(w.getSensitiveContent())
                         .desiredFeedback(w.getDesiredFeedback() != null ?
                                 w.getDesiredFeedback().stream()
                                         .map(df -> DesiredFeedbackType.valueOf(df.name()))
@@ -93,7 +88,7 @@ public class CampaignMapper {
                 .collect(Collectors.toList());
     }
 
-    private List<WorkFlowEntity> mapWorkflow(Workflow workflow) {
+    private List<WorkflowInt> mapWorkflow(Workflow workflow) {
         if (workflow == null || workflow.getSteps() == null) {
             return null;
         }
@@ -102,8 +97,8 @@ public class CampaignMapper {
                 .collect(Collectors.toList());
     }
 
-    private WorkFlowEntity mapWorkflowStep(WorkflowStep step) {
-        return WorkFlowEntity.builder()
+    private WorkflowInt mapWorkflowStep(WorkflowStep step) {
+        return WorkflowInt.builder()
                 .channel(step.getChannel() != null ?
                         it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType.valueOf(step.getChannel().name()) : null)
                 .recipientType(step.getRecipientType() != null ?
@@ -111,6 +106,7 @@ public class CampaignMapper {
                                 .map(rt -> RecipientTypeInt.valueOf(rt.name()))
                                 .collect(Collectors.toSet()) : null)
                 .timeout(step.getTimeout() != null ? Duration.parse(step.getTimeout()) : null)
+                .sensitiveContent(step.getSensitiveContent())
                 .desiredFeedback(step.getDesiredFeedback() != null ?
                         step.getDesiredFeedback().stream()
                                 .map(df -> DesiredFeedbackType.valueOf(df.name()))
@@ -130,13 +126,4 @@ public class CampaignMapper {
                 .orElse(null);
     }
 
-    private Boolean mapSensitiveContent(Workflow workflow) {
-        if (workflow == null || workflow.getSteps() == null) {
-            return null;
-        }
-        return workflow.getSteps().stream()
-                .map(WorkflowStep::getSensitiveContent)
-                .filter(Objects::nonNull)
-                .reduce(false, Boolean::logicalOr);
-    }
 }

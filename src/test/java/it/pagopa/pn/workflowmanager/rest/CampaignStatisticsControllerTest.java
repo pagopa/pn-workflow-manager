@@ -81,7 +81,7 @@ class CampaignStatisticsControllerTest {
     @Test
     void getCampaignStatisticsReturns404WhenCampaignIsMissing() throws Exception {
         when(service.getCampaignStatistics(SENDER_ID, CAMPAIGN_ID))
-                .thenThrow(new PnCampaignNotFoundException("Campaign not found"));
+                .thenThrow(new PnCampaignNotFoundException("CampaignInt not found"));
 
         mockMvc.perform(get(PATH, CAMPAIGN_ID)
                         .header(SENDER_HEADER, SENDER_ID)
@@ -96,7 +96,7 @@ class CampaignStatisticsControllerTest {
     @Test
     void getCampaignStatisticsReturns404WhenProviderCannotFindCampaign() throws Exception {
         when(service.getCampaignStatistics(SENDER_ID, CAMPAIGN_ID))
-                .thenThrow(new it.pagopa.pn.commons.exceptions.PnCampaignNotFoundException("Campaign not found"));
+                .thenThrow(new it.pagopa.pn.commons.exceptions.PnCampaignNotFoundException("CampaignInt not found"));
 
         mockMvc.perform(get(PATH, CAMPAIGN_ID)
                         .header(SENDER_HEADER, SENDER_ID)

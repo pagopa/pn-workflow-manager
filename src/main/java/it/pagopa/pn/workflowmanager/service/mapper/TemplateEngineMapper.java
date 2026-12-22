@@ -1,6 +1,6 @@
 package it.pagopa.pn.workflowmanager.service.mapper;
 
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.*;
 import it.pagopa.pn.workflowmanager.generated.openapi.msclient.templateengine.model.*;
 import org.springframework.util.CollectionUtils;
@@ -10,7 +10,7 @@ public class TemplateEngineMapper {
     private TemplateEngineMapper() {
     }
 
-    public static InformalCommunication mapToInformalCommunication(NotificationInt notification, NotificationRecipientInt recipient, Campaign campaign) {
+    public static InformalCommunication mapToInformalCommunication(NotificationInt notification, NotificationRecipientInt recipient, CampaignInt campaign) {
         return new InformalCommunication()
                 .iun(notification.getIun())
                 .subject(recipient.getMessage().getPrimaryMessage().getSubject())
@@ -37,7 +37,7 @@ public class TemplateEngineMapper {
                 .secondaryContent(message.getAdditionalMessage() != null ? message.getAdditionalMessage().getLongBody() : null);
     }
 
-    private static InformalCommunicationSender mapToInformalCommunicationSender(NotificationSenderInt sender, Campaign campaign) {
+    private static InformalCommunicationSender mapToInformalCommunicationSender(NotificationSenderInt sender, CampaignInt campaign) {
         return new InformalCommunicationSender()
                 .denomination(sender.getPaDenomination())
                 .id(sender.getPaId())

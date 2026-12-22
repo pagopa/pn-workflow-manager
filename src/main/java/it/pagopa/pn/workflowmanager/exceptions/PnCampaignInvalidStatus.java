@@ -7,6 +7,6 @@ import static it.pagopa.pn.workflowmanager.exceptions.WorkflowManagerExceptionCo
 
 public class PnCampaignInvalidStatus extends PnInternalException {
     public PnCampaignInvalidStatus(String campaignId, CampaignStatus status) {
-        super(String.format("Campaign %s has %s status", campaignId, status), ERROR_CODE_WORKFLOWMANAGER_INVALID_CAMPAIGN_STATUS);
+        super(String.format("CampaignInt %s has %s status", campaignId, status), ERROR_CODE_WORKFLOWMANAGER_INVALID_CAMPAIGN_STATUS);
     }
 }

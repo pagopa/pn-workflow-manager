@@ -2,9 +2,9 @@ package it.pagopa.pn.workflowmanager.action.utils;
 
 import it.pagopa.pn.workflowmanager.dto.address.InformalDigitalAddressInt;
 import it.pagopa.pn.workflowmanager.dto.address.PhysicalAddressInt;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.WorkFlowEntity;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.WorkflowInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.timeline.TimelineElementInternal;
 import it.pagopa.pn.workflowmanager.dto.timeline.details.DigitalChannelsInt;
@@ -132,11 +132,11 @@ class ChannelSenderUtilsTest {
         int recIndex = 0;
         ChannelType channelType = ChannelType.EMAIL;
         // build campaign that has workflow with channel that requires attachments
-        WorkFlowEntity workflowEntity = WorkFlowEntity.builder()
+        WorkflowInt workflowEntity = WorkflowInt.builder()
                 .channel(channelType)
-                .includeAttachment(true)
+                .sensitiveContent(true)
                 .build();
-        Campaign campaign = Campaign.builder()
+        CampaignInt campaign = CampaignInt.builder()
                 .workflow(List.of(workflowEntity))
                 .build();
         SendAttachmentMode sendAttachmentMode = mock(SendAttachmentMode.class);
@@ -158,7 +158,7 @@ class ChannelSenderUtilsTest {
         int recIndex = 0;
         ChannelType channelType = ChannelType.EMAIL;
 
-        Campaign campaign = Campaign.builder()
+        CampaignInt campaign = CampaignInt.builder()
                 .campaignId("CAMP-123")
                 .workflow(List.of()) // Workflow vuoto
                 .build();
@@ -177,11 +177,11 @@ class ChannelSenderUtilsTest {
         ChannelType requestedChannel = ChannelType.EMAIL;
         ChannelType workflowChannel = ChannelType.SMS; // Canale differente
 
-        WorkFlowEntity workflowEntity = WorkFlowEntity.builder()
+        WorkflowInt workflowEntity = WorkflowInt.builder()
                 .channel(workflowChannel)
                 .build();
 
-        Campaign campaign = Campaign.builder()
+        CampaignInt campaign = CampaignInt.builder()
                 .campaignId("CAMP-456")
                 .workflow(List.of(workflowEntity))
                 .build();
@@ -199,12 +199,12 @@ class ChannelSenderUtilsTest {
         int recIndex = 0;
         ChannelType channelType = ChannelType.EMAIL;
 
-        WorkFlowEntity workflowEntity = WorkFlowEntity.builder()
+        WorkflowInt workflowEntity = WorkflowInt.builder()
                 .channel(channelType)
-                .includeAttachment(false) // Allegati disabilitati
+                .sensitiveContent(false)
                 .build();
 
-        Campaign campaign = Campaign.builder()
+        CampaignInt campaign = CampaignInt.builder()
                 .workflow(List.of(workflowEntity))
                 .build();
 
@@ -218,18 +218,18 @@ class ChannelSenderUtilsTest {
     }
 
     @Test
-    void resolveAttachmentsForChannelShouldReturnEmptyListWhenIncludeAttachmentIsNull() {
+    void resolveAttachmentsForChannelShouldReturnEmptyListWhenSensitiveContentIsNull() {
         // Arrange
         NotificationInt notification = mock(NotificationInt.class);
         int recIndex = 0;
         ChannelType channelType = ChannelType.EMAIL;
 
-        WorkFlowEntity workflowEntity = WorkFlowEntity.builder()
+        WorkflowInt workflowEntity = WorkflowInt.builder()
                 .channel(channelType)
-                .includeAttachment(null) // Flag Nullo
+                .sensitiveContent(null)
                 .build();
 
-        Campaign campaign = Campaign.builder()
+        CampaignInt campaign = CampaignInt.builder()
                 .workflow(List.of(workflowEntity))
                 .build();
 

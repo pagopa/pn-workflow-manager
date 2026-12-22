@@ -11,7 +11,7 @@ import it.pagopa.pn.workflowmanager.config.PnWorkflowManagerConfigs;
 import it.pagopa.pn.workflowmanager.dto.address.CourtesyDigitalAddressInt;
 import it.pagopa.pn.workflowmanager.dto.address.InformalDigitalAddressInt;
 import it.pagopa.pn.workflowmanager.dto.courtesy.CourtesySendOutcome;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.CommunicationType;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
@@ -56,7 +56,7 @@ public class InformalEmailCourtesySender implements CourtesyAddressSender {
         String requestId = CourtesyMessageUtils.getSendCourtesyTimelineElementId(recIndex, notification.getIun(), getCourtesyAddressType(), Boolean.FALSE);
         PnAuditLogEvent auditLogEvent = buildAuditLogEvent(notification.getIun(), recIndex, requestId);
         try {
-            Campaign campaign = campaignService.getCampaignByCampaignIdAndSenderId(notification.getCampaignId(), notification.getSender().getPaId());
+            CampaignInt campaign = campaignService.getCampaignByCampaignIdAndSenderId(notification.getCampaignId(), notification.getSender().getPaId());
             NotificationRecipientInt recipient = NotificationUtils.getRecipientFromIndex(notification, recIndex);
             String subject = templateGeneratorService.generateCourtesyEmailSubjectTemplate(notification, recipient);
             String htmlBody = templateGeneratorService.generateCourtesyEmailBodyTemplate(notification, recipient, campaign);

@@ -3,7 +3,7 @@ package it.pagopa.pn.workflowmanager.middleware.queue.consumer.handler;
 import it.pagopa.pn.workflowmanager.action.utils.TimelineUtils;
 import it.pagopa.pn.workflowmanager.action.utils.WorkflowUtils;
 import it.pagopa.pn.workflowmanager.dto.event.NotificationPaidInt;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.DesiredFeedbackType;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.timeline.AddTimelineElementResponse;
@@ -40,8 +40,8 @@ public class NoticePaymentEventHandler {
 
     private void handleScheduleWorkflowDone(NoticePaymentInt event, NotificationInt notificationInt, String noticePaymentPaidElementId) {
         log.debug("Start handleScheduleWorkflowDone for notification: {} and recIndex: {}", event.getIun(), event.getRecIndex());
-        Campaign campaign = campaignService.getCampaignByCampaignIdAndSenderId(notificationInt.getCampaignId(), notificationInt.getSender().getPaId());
-        if (Boolean.TRUE.equals(campaign.getStopOnPaid())) {
+        CampaignInt campaign = campaignService.getCampaignByCampaignIdAndSenderId(notificationInt.getCampaignId(), notificationInt.getSender().getPaId());
+        if (campaign.hasDesiredFeedback(DesiredFeedbackType.PAID)) {
             workflowUtils.scheduleWorkflowDone(event.getIun(), event.getRecIndex(), noticePaymentPaidElementId, DesiredFeedbackType.PAID);
         }
     }

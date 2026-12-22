@@ -4,7 +4,7 @@ import it.pagopa.pn.workflowmanager.action.utils.RecipientDeliveryAnalyzer;
 import it.pagopa.pn.workflowmanager.action.utils.RecipientDeliveryInfo;
 import it.pagopa.pn.workflowmanager.action.utils.RecipientDeliveryStatus;
 import it.pagopa.pn.workflowmanager.dto.action.details.WorkflowDoneDetails;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.DesiredFeedbackType;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationRecipientInt;
@@ -66,7 +66,7 @@ class WorkflowDoneActionHandlerTest {
     void doneWorkflowAction_shouldCreateReachedTimelineElement_whenRecipientIsReached() {
         // Arrange
         NotificationInt notification = createMockNotification();
-        Campaign campaign = createMockCampaign();
+        CampaignInt campaign = createMockCampaign();
         TimelineElementInternal timelineElement = createMockTimelineElement(TimelineElementCategoryInt.WORKFLOW_DONE_REACHED);
         WorkflowDoneDetails workflowDoneDetails = createMockWorkflowDoneDetails();
 
@@ -90,7 +90,7 @@ class WorkflowDoneActionHandlerTest {
     void doneWorkflowAction_shouldCreateUnreachedTimelineElement_whenRecipientIsUnreached() {
         // Arrange
         NotificationInt notification = createMockNotification();
-        Campaign campaign = createMockCampaign();
+        CampaignInt campaign = createMockCampaign();
         TimelineElementInternal timelineElement = createMockTimelineElement(TimelineElementCategoryInt.WORKFLOW_DONE_UNREACHED);
         WorkflowDoneDetails workflowDoneDetails = createMockWorkflowDoneDetails();
 
@@ -114,7 +114,7 @@ class WorkflowDoneActionHandlerTest {
     void doneWorkflowAction_shouldThrowException_whenRecipientIsUndeliverable() {
         // Arrange
         NotificationInt notification = createMockNotification();
-        Campaign campaign = createMockCampaign();
+        CampaignInt campaign = createMockCampaign();
         WorkflowDoneDetails workflowDoneDetails = createMockWorkflowDoneDetails();
 
         when(notificationService.getInformalNotificationByIun(TEST_IUN)).thenReturn(notification);
@@ -151,8 +151,8 @@ class WorkflowDoneActionHandlerTest {
                 .build();
     }
 
-    private Campaign createMockCampaign() {
-        Campaign campaign = new Campaign();
+    private CampaignInt createMockCampaign() {
+        CampaignInt campaign = new CampaignInt();
         campaign.setCampaignId(TEST_CAMPAIGN_ID);
         return campaign;
     }

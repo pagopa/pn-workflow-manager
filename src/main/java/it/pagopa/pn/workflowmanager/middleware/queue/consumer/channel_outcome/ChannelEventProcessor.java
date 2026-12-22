@@ -2,7 +2,7 @@ package it.pagopa.pn.workflowmanager.middleware.queue.consumer.channel_outcome;
 
 import it.pagopa.pn.commons.log.PnAuditLogEvent;
 import it.pagopa.pn.workflowmanager.action.utils.TimelineUtils;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.timeline.details.SendRelatedTimelineElement;
 import it.pagopa.pn.workflowmanager.middleware.queue.consumer.utils.MdcUtils;
@@ -30,7 +30,7 @@ public class ChannelEventProcessor {
         MdcUtils.addIunAndCorrIdToMdc(iun, event.getRequestId());
 
         NotificationInt notificationInt = notificationService.getInformalNotificationByIun(iun);
-        Campaign campaign = campaignService.getCampaignByCampaignIdAndSenderId(notificationInt.getCampaignId(), notificationInt.getSender().getPaId());
+        CampaignInt campaign = campaignService.getCampaignByCampaignIdAndSenderId(notificationInt.getCampaignId(), notificationInt.getSender().getPaId());
 
         NormalizedChannelOutcome normalizedChannelOutcome = normalizer.normalize(event, notificationInt, sourceSendRequestDetails);
         PnAuditLogEvent auditLogEvent = normalizedChannelOutcome.getPnAuditLogEvent();

@@ -2,10 +2,10 @@ package it.pagopa.pn.workflowmanager.middleware.externalclient.pnclient.ioconnec
 
 import it.pagopa.pn.workflowmanager.config.PnWorkflowManagerConfigs;
 import it.pagopa.pn.workflowmanager.dto.client.IoMessageRequest;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationDocumentInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationRecipientInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.PagoPaInt;
-import it.pagopa.pn.workflowmanager.generated.openapi.msclient.delivery.model.NotificationDocument;
 import it.pagopa.pn.workflowmanager.generated.openapi.msclient.ioconnector.api.IoConnectorApi;
 import it.pagopa.pn.workflowmanager.generated.openapi.msclient.ioconnector.model.Attachment;
 import it.pagopa.pn.workflowmanager.generated.openapi.msclient.ioconnector.model.MessageRequest;
@@ -38,7 +38,9 @@ public class IoConnectorClientImpl implements IoConnectorClient {
         messageRequest.setSubject(ioMessageRequest.getNotificationRecipientInt().getMessage().getPrimaryMessage().getSubject());
         messageRequest.setMarkdown(ioMessageRequest.getMarkdown());
         messageRequest.setAttachments(mapToIoAttachment(ioMessageRequest.getNotificationInt().getDocuments()));
-        messageRequest.setSensitiveContent(ioMessageRequest.getCampaign().getSensitiveContent());
+        messageRequest.setSensitiveContent(
+                ioMessageRequest.getCampaign().getWorkflowByChannel(ChannelType.IO).getSensitiveContent()
+        );
 
         Optional<PagoPaInt> optPaymentInfo = getPaymentInfoFromNotification(ioMessageRequest.getNotificationRecipientInt());
         if(optPaymentInfo.isPresent()) {

@@ -1,8 +1,8 @@
 package it.pagopa.pn.workflowmanager.action.utils;
 
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.CampaignInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
-import it.pagopa.pn.workflowmanager.dto.ext.campaign.WorkFlowEntity;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.WorkflowInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.RecipientTypeInt;
 import it.pagopa.pn.workflowmanager.dto.timeline.TimelineElementInternal;
 import it.pagopa.pn.workflowmanager.dto.timeline.details.*;
@@ -45,7 +45,7 @@ class RecipientDeliveryAnalyzerTest {
     @Test
     void getDeliveryInfo_shouldReturnReached_whenRecipientHasBeenReached() {
         // Arrange
-        Campaign campaign = createCampaign(List.of(ChannelType.IO));
+        CampaignInt campaign = createCampaign(List.of(ChannelType.IO));
         List<TimelineElementInternal> timelineElements = List.of();
 
         when(timelineUtils.findFirstReachedElementId(anyList(), eq(TEST_REC_INDEX)))
@@ -64,7 +64,7 @@ class RecipientDeliveryAnalyzerTest {
     @Test
     void getDeliveryInfo_shouldReturnUndeliverable_whenAllChannelsHaveSkipOrFeedback() {
         // Arrange
-        Campaign campaign = createCampaign(List.of(ChannelType.IO, ChannelType.EMAIL, ChannelType.SMS));
+        CampaignInt campaign = createCampaign(List.of(ChannelType.IO, ChannelType.EMAIL, ChannelType.SMS));
         List<TimelineElementInternal> timelineElements = createTimelineWithAllChannelsFailed();
 
         when(timelineUtils.findFirstReachedElementId(anyList(), eq(TEST_REC_INDEX)))
@@ -82,7 +82,7 @@ class RecipientDeliveryAnalyzerTest {
     @Test
     void getDeliveryInfo_shouldReturnUndeliverable_whenOnlyIoChannelAndHasFeedback() {
         // Arrange
-        Campaign campaign = createCampaign(List.of(ChannelType.IO));
+        CampaignInt campaign = createCampaign(List.of(ChannelType.IO));
         List<TimelineElementInternal> timelineElements = createTimelineWithAppIoFeedback();
 
         when(timelineUtils.findFirstReachedElementId(anyList(), eq(TEST_REC_INDEX)))
@@ -100,7 +100,7 @@ class RecipientDeliveryAnalyzerTest {
     @Test
     void getDeliveryInfo_shouldReturnUnreached_whenOnlyIoChannelAndHasNegativeFeedback() {
         // Arrange
-        Campaign campaign = createCampaign(List.of(ChannelType.IO));
+        CampaignInt campaign = createCampaign(List.of(ChannelType.IO));
         List<TimelineElementInternal> timelineElements = createTimelineWithAppIoNegativeFeedback();
 
         when(timelineUtils.findFirstReachedElementId(anyList(), eq(TEST_REC_INDEX)))
@@ -118,7 +118,7 @@ class RecipientDeliveryAnalyzerTest {
     @Test
     void getDeliveryInfo_shouldReturnUndeliverable_whenOnlyEmailChannelAndHasSkip() {
         // Arrange
-        Campaign campaign = createCampaign(List.of(ChannelType.EMAIL));
+        CampaignInt campaign = createCampaign(List.of(ChannelType.EMAIL));
         List<TimelineElementInternal> timelineElements = createTimelineWithEmailSkip();
 
         when(timelineUtils.findFirstReachedElementId(anyList(), eq(TEST_REC_INDEX)))
@@ -136,7 +136,7 @@ class RecipientDeliveryAnalyzerTest {
     @Test
     void getDeliveryInfo_shouldReturnUndeliverable_whenOnlySmsChannelAndHasSkip() {
         // Arrange
-        Campaign campaign = createCampaign(List.of(ChannelType.SMS));
+        CampaignInt campaign = createCampaign(List.of(ChannelType.SMS));
         List<TimelineElementInternal> timelineElements = createTimelineWithSmsSkip();
 
         when(timelineUtils.findFirstReachedElementId(anyList(), eq(TEST_REC_INDEX)))
@@ -154,7 +154,7 @@ class RecipientDeliveryAnalyzerTest {
     @Test
     void getDeliveryInfo_shouldHandlePgRecipientType() {
         // Arrange
-        Campaign campaign = createCampaignForRecipientType(List.of(ChannelType.IO), RecipientTypeInt.PG);
+        CampaignInt campaign = createCampaignForRecipientType(List.of(ChannelType.IO), RecipientTypeInt.PG);
         List<TimelineElementInternal> timelineElements = createTimelineWithAppIoFeedback();
 
         when(timelineUtils.findFirstReachedElementId(anyList(), eq(TEST_REC_INDEX)))
@@ -172,7 +172,7 @@ class RecipientDeliveryAnalyzerTest {
     @Test
     void getDeliveryInfo_shouldThrowPnWorkflowError_whenNoChannelsConfigured() {
         // Arrange
-        Campaign campaign = createCampaign(List.of());
+        CampaignInt campaign = createCampaign(List.of());
         List<TimelineElementInternal> timelineElements = List.of();
 
         when(timelineUtils.findFirstReachedElementId(anyList(), eq(TEST_REC_INDEX)))
@@ -196,7 +196,7 @@ class RecipientDeliveryAnalyzerTest {
     * */
     void getDeliveryInfo_shouldReturnUnreached_whenNoChannelConditionsMet() {
         // Arrange
-        Campaign campaign = createCampaign(List.of(ChannelType.IO, ChannelType.EMAIL));
+        CampaignInt campaign = createCampaign(List.of(ChannelType.IO, ChannelType.EMAIL));
         List<TimelineElementInternal> timelineElements = createTimelineWithAppIoFeedbackAndSendEmail();
 
         when(timelineUtils.findFirstReachedElementId(anyList(), eq(TEST_REC_INDEX)))
@@ -211,19 +211,19 @@ class RecipientDeliveryAnalyzerTest {
         assertNull(result.sourceElementId());
     }
 
-    private Campaign createCampaign(List<ChannelType> channels) {
+    private CampaignInt createCampaign(List<ChannelType> channels) {
         return createCampaignForRecipientType(channels, RecipientTypeInt.PF);
     }
 
-    private Campaign createCampaignForRecipientType(List<ChannelType> channels, RecipientTypeInt recipientType) {
-        List<WorkFlowEntity> workflow = channels.stream()
-                .map(channel -> WorkFlowEntity.builder()
+    private CampaignInt createCampaignForRecipientType(List<ChannelType> channels, RecipientTypeInt recipientType) {
+        List<WorkflowInt> workflow = channels.stream()
+                .map(channel -> WorkflowInt.builder()
                         .channel(channel)
                         .recipientType(Set.of(recipientType))
                         .build())
                 .toList();
 
-        return Campaign.builder()
+        return CampaignInt.builder()
                 .workflow(workflow)
                 .build();
     }
