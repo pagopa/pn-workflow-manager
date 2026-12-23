@@ -4,9 +4,11 @@ import it.pagopa.pn.workflowmanager.dto.address.DigitalAddressSourceInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
 import lombok.AllArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.util.*;
 
+@Component
 @AllArgsConstructor
 public class ChannelAddressSourceConfigResolver {
 
