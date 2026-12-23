@@ -7,6 +7,7 @@ import it.pagopa.pn.workflowmanager.action.searchaddress.AddressSearchOrchestrat
 import it.pagopa.pn.workflowmanager.action.searchaddress.dto.SourceSearchOutcome;
 import it.pagopa.pn.workflowmanager.action.utils.TimelineUtils;
 import it.pagopa.pn.workflowmanager.dto.address.DigitalAddressSourceInt;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.publicregistry.NationalRegistriesResponse;
@@ -14,6 +15,7 @@ import it.pagopa.pn.workflowmanager.dto.timeline.DeliveryModeInt;
 import it.pagopa.pn.workflowmanager.dto.timeline.details.ContactPhaseInt;
 import it.pagopa.pn.workflowmanager.dto.timeline.details.PublicRegistryCallDetailsInt;
 import it.pagopa.pn.workflowmanager.middleware.queue.consumer.utils.HandleEventUtils;
+import it.pagopa.pn.workflowmanager.service.CampaignService;
 import it.pagopa.pn.workflowmanager.service.NotificationService;
 import it.pagopa.pn.workflowmanager.utils.PublicRegistryUtils;
 import lombok.AllArgsConstructor;
@@ -30,6 +32,7 @@ public class NationalRegistriesResponseHandler {
     private final NotificationService notificationService;
     private final AddressSearchOrchestrator addressSearchOrchestrator;
     private final TimelineUtils timelineUtils;
+    private final CampaignService campaignService;
 
     private static final String CLIENT_NAME = PnLogger.EXTERNAL_SERVICES.PN_NATIONAL_REGISTRIES;
     private static final String GET_DIGITAL_GENERAL_ADDRESS = "GET DIGITAL GENERAL ADDRESS";
@@ -76,7 +79,9 @@ public class NationalRegistriesResponseHandler {
         if (contactPhase != null) {
             //request has been sent in digital or analog workflow
             if (contactPhase == ContactPhaseInt.SEND_ATTEMPT) {
-                handleResponseForSendAttempt(response, notification, publicRegistryCallDetails);
+                Campaign campaign = campaignService.getCampaignByCampaignIdAndSenderId(
+                        notification.getCampaignId(), notification.getSender().getPaId());
+                handleResponseForSendAttempt(response, notification, publicRegistryCallDetails, campaign);
             } else {
                 handleContactPhaseError(correlationId, publicRegistryCallDetails);
             }
@@ -92,7 +97,8 @@ public class NationalRegistriesResponseHandler {
 
     private void handleResponseForSendAttempt(NationalRegistriesResponse response, 
                                               NotificationInt notification,
-                                              PublicRegistryCallDetailsInt publicRegistryCallDetails) {
+                                              PublicRegistryCallDetailsInt publicRegistryCallDetails,
+                                              Campaign campaign) {
         Integer recIndex = publicRegistryCallDetails.getRecIndex();
         String iun = notification.getIun();
         
@@ -109,7 +115,7 @@ public class NationalRegistriesResponseHandler {
                 } else {
                     outcome = SourceSearchOutcome.notFound(source);
                 }
-                AddressSearchContext ctx = new AddressSearchContext(ChannelType.PEC, notification.getSentAt(), notification, recIndex, publicRegistryCallDetails.getSentAttemptMade());
+                AddressSearchContext ctx = new AddressSearchContext(ChannelType.PEC, notification.getSentAt(), notification, recIndex, publicRegistryCallDetails.getSentAttemptMade(), campaign);
 
                 addressSearchOrchestrator.resume(ctx, source, outcome);
             } else {
