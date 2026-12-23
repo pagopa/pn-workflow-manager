@@ -3,9 +3,6 @@ package it.pagopa.pn.workflowmanager.config;
 import it.pagopa.pn.commons.db.campaign.CampaignProvider;
 import it.pagopa.pn.commons.db.campaign.entity.CampaignEntity;
 import it.pagopa.pn.commons.db.campaign.provider.CampaignServiceCachedProvider;
-import it.pagopa.pn.workflowmanager.action.searchaddress.AddressSearchRegistry;
-import it.pagopa.pn.workflowmanager.action.searchaddress.ChannelAddressSourceConfigResolver;
-import it.pagopa.pn.workflowmanager.action.searchaddress.SearchDigitalDomicileConfigProvider;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -31,19 +28,6 @@ public class AwsDependentProvidersConfiguration {
     @ConditionalOnExpression("'${AWS_REGIONCODE:}'.trim().isEmpty()")
     @Slf4j
     static class MockBeans {
-        //ToDo: Da eliminare parametro SearchDigitalDomicileConfigProvider
-        @Bean
-        ChannelAddressSourceConfigResolver mockChannelAddressSourceConfigResolver(
-                SearchDigitalDomicileConfigProvider configProvider,
-                AddressSearchRegistry addressSearchRegistry) {
-            return new ChannelAddressSourceConfigResolver(configProvider, addressSearchRegistry) {
-                @Override
-                public void validateRules() {
-                    log.info("Local AWS environment: channel address source validation disabled");
-                }
-            };
-        }
-
         @Bean
         CampaignProvider mockCampaignProvider() {
             log.info("Local AWS environment: campaign provider disabled");
@@ -68,15 +52,6 @@ public class AwsDependentProvidersConfiguration {
     @ConditionalOnExpression("!'${AWS_REGIONCODE:}'.trim().isEmpty()")
     @Slf4j
     static class RealBeans {
-        //ToDo: Da eliminare parametro SearchDigitalDomicileConfigProvider
-        @Bean
-        ChannelAddressSourceConfigResolver channelAddressSourceConfigResolver(
-                SearchDigitalDomicileConfigProvider configProvider,
-                AddressSearchRegistry addressSearchRegistry) {
-            log.info("Instantiating bean 'channelAddressSourceConfigResolver'");
-            return new ChannelAddressSourceConfigResolver(configProvider, addressSearchRegistry);
-        }
-
         @Bean
         CampaignProvider campaignProvider(
                 DynamoDbEnhancedClient dynamoDbEnhancedClient,

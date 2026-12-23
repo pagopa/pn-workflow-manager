@@ -8,12 +8,15 @@ import it.pagopa.pn.workflowmanager.action.utils.TimelineUtils;
 import it.pagopa.pn.workflowmanager.dto.address.DigitalAddressSourceInt;
 import it.pagopa.pn.workflowmanager.dto.address.InformalDigitalAddressInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationSenderInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.publicregistry.NationalRegistriesResponse;
 import it.pagopa.pn.workflowmanager.dto.timeline.DeliveryModeInt;
 import it.pagopa.pn.workflowmanager.dto.timeline.details.ContactPhaseInt;
 import it.pagopa.pn.workflowmanager.dto.timeline.details.PublicRegistryCallDetailsInt;
 import it.pagopa.pn.workflowmanager.service.NotificationService;
+import it.pagopa.pn.workflowmanager.service.CampaignService;
 import it.pagopa.pn.workflowmanager.utils.PublicRegistryUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,6 +46,8 @@ class NationalRegistriesResponseHandlerTest {
     private AddressSearchOrchestrator addressSearchOrchestrator;
     @Mock
     private TimelineUtils timelineUtils;
+    @Mock
+    private CampaignService campaignService;
 
     private NationalRegistriesResponseHandler handler;
 
@@ -52,7 +57,8 @@ class NationalRegistriesResponseHandlerTest {
                 publicRegistryUtils,
                 notificationService,
                 addressSearchOrchestrator,
-                timelineUtils
+                timelineUtils,
+                campaignService
         );
     }
 
@@ -67,7 +73,10 @@ class NationalRegistriesResponseHandlerTest {
         NotificationInt notification = NotificationInt.builder()
                 .iun(iun)
                 .sentAt(sentAt)
+                .campaignId("CAMPAIGN-001")
+                .sender(NotificationSenderInt.builder().paId("PA-001").build())
                 .build();
+        Campaign campaign = Campaign.builder().campaignId("CAMPAIGN-001").build();
         PublicRegistryCallDetailsInt callDetails = PublicRegistryCallDetailsInt.builder()
                 .recIndex(1)
                 .contactPhase(ContactPhaseInt.SEND_ATTEMPT)
@@ -82,12 +91,13 @@ class NationalRegistriesResponseHandlerTest {
         when(timelineUtils.getIunFromTimelineId(correlationId)).thenReturn(iun);
         when(notificationService.getInformalNotificationByIun(iun)).thenReturn(notification);
         when(publicRegistryUtils.getPublicRegistryCallDetail(iun, correlationId)).thenReturn(callDetails);
+        when(campaignService.getCampaignByCampaignIdAndSenderId("CAMPAIGN-001", "PA-001")).thenReturn(campaign);
 
         handler.handleResponse(response);
 
         verify(publicRegistryUtils).addPublicRegistryResponseToTimeline(notification, 1, response);
         verify(addressSearchOrchestrator).resume(
-                eq(new AddressSearchContext(ChannelType.PEC, sentAt, notification, 1, 0)),
+                eq(new AddressSearchContext(ChannelType.PEC, sentAt, notification, 1, 0, campaign)),
                 eq(DigitalAddressSourceInt.GENERAL),
                 eq(expectedOutcome)
         );
