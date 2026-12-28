@@ -2,6 +2,7 @@ package it.pagopa.pn.workflowmanager.action.searchaddress;
 
 import it.pagopa.pn.workflowmanager.action.searchaddress.dto.SourceSearchOutcome;
 import it.pagopa.pn.workflowmanager.dto.address.DigitalAddressSourceInt;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,7 +39,7 @@ class AddressSearchOrchestratorTest {
     void handleDelegatesToProgressorWithConfiguredSources() {
         AddressSearchContext context = buildContext();
         List<DigitalAddressSourceInt> sources = List.of(DigitalAddressSourceInt.PLATFORM, DigitalAddressSourceInt.SPECIAL);
-        when(configResolver.resolveSources(ChannelType.PEC, context.sentAt())).thenReturn(sources);
+        when(configResolver.resolveSources(ChannelType.PEC, context.campaign())).thenReturn(sources);
 
         orchestrator.start(context);
 
@@ -50,7 +51,7 @@ class AddressSearchOrchestratorTest {
     void handleDelegatesToProgressorWithSpecialWhenNoSourcesAreConfigured() {
         AddressSearchContext context = buildContext();
         List<DigitalAddressSourceInt> sources = List.of(DigitalAddressSourceInt.SPECIAL);
-        when(configResolver.resolveSources(ChannelType.PEC, context.sentAt())).thenReturn(sources);
+        when(configResolver.resolveSources(ChannelType.PEC, context.campaign())).thenReturn(sources);
 
         orchestrator.start(context);
 
@@ -69,7 +70,7 @@ class AddressSearchOrchestratorTest {
                 .iun("IUN-ORCH")
                 .sentAt(sentAt)
                 .build();
-        AddressSearchContext context = new AddressSearchContext(channel, sentAt, notification, 0, 1);
+        AddressSearchContext context = new AddressSearchContext(channel, sentAt, notification, 0, 1, Campaign.builder().build());
 
         orchestrator.start(context);
 
@@ -83,7 +84,7 @@ class AddressSearchOrchestratorTest {
         AddressSearchContext context = buildContext();
         List<DigitalAddressSourceInt> sources = List.of(DigitalAddressSourceInt.PLATFORM, DigitalAddressSourceInt.SPECIAL);
         SourceSearchOutcome outcome = SourceSearchOutcome.notFound(DigitalAddressSourceInt.PLATFORM);
-        when(configResolver.resolveSources(ChannelType.PEC, context.sentAt())).thenReturn(sources);
+        when(configResolver.resolveSources(ChannelType.PEC, context.campaign())).thenReturn(sources);
 
         orchestrator.resume(context, DigitalAddressSourceInt.PLATFORM, outcome);
 
@@ -96,7 +97,7 @@ class AddressSearchOrchestratorTest {
         AddressSearchContext context = buildContext();
         List<DigitalAddressSourceInt> defaultSources = List.of(DigitalAddressSourceInt.SPECIAL);
         SourceSearchOutcome outcome = SourceSearchOutcome.notFound(DigitalAddressSourceInt.SPECIAL);
-        when(configResolver.resolveSources(ChannelType.PEC, context.sentAt())).thenReturn(List.of(DigitalAddressSourceInt.SPECIAL));
+        when(configResolver.resolveSources(ChannelType.PEC, context.campaign())).thenReturn(List.of(DigitalAddressSourceInt.SPECIAL));
 
         orchestrator.resume(context, DigitalAddressSourceInt.SPECIAL, outcome);
 
@@ -110,6 +111,9 @@ class AddressSearchOrchestratorTest {
                 .iun("IUN-ORCH")
                 .sentAt(sentAt)
                 .build();
-        return new AddressSearchContext(ChannelType.PEC, sentAt, notification, 0, 1);
+        Campaign campaign = Campaign.builder()
+                .campaignId("CAMPAIGN-ORCH")
+                .build();
+        return new AddressSearchContext(ChannelType.PEC, sentAt, notification, 0, 1, campaign);
     }
 }

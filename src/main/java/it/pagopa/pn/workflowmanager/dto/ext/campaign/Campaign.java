@@ -31,6 +31,7 @@ public class Campaign {
     private String taxonomyCode;
     private Boolean stopOnPaid;
     private List<WorkFlowEntity> workflow;
+    private DigitalAddressSearchConfiguration digitalAddressSearchConfiguration;
 
     public WorkFlowEntity getWorkflowByChannel(ChannelType channelType) {
         if(workflow == null) {

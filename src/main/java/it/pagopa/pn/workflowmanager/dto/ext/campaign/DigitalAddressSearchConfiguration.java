@@ -1,19 +1,17 @@
-package it.pagopa.pn.workflowmanager.action.searchaddress;
+package it.pagopa.pn.workflowmanager.dto.ext.campaign;
 
 import it.pagopa.pn.workflowmanager.dto.address.DigitalAddressSourceInt;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
-import java.time.Instant;
+import lombok.*;
 import java.util.List;
 
 @Data
+@Builder(toBuilder = true)
 @NoArgsConstructor
 @AllArgsConstructor
-public class SearchDigitalDomicileConfig {
-    private Instant validFrom;
+public class DigitalAddressSearchConfiguration {
     private List<DigitalAddressSourceInt> pec;
     private List<DigitalAddressSourceInt> sms;
     private List<DigitalAddressSourceInt> email;
+    private boolean sercqEnabled;
+    private String source;
 }

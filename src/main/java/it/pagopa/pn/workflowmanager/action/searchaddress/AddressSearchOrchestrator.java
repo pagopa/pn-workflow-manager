@@ -4,13 +4,11 @@ import it.pagopa.pn.workflowmanager.action.searchaddress.dto.SourceSearchOutcome
 import it.pagopa.pn.workflowmanager.dto.address.DigitalAddressSourceInt;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 @Component
-@Slf4j
 @RequiredArgsConstructor
 public class AddressSearchOrchestrator {
     private final ChannelAddressSourceConfigResolver configResolver;
@@ -28,7 +26,7 @@ public class AddressSearchOrchestrator {
             return;
         }
 
-        List<DigitalAddressSourceInt> sources = configResolver.resolveSources(ctx.channel(), ctx.sentAt());
+        List<DigitalAddressSourceInt> sources = configResolver.resolveSources(ctx.channel(), ctx.campaign());
         progressor.run(ctx, sources, 0);
     }
 
@@ -39,7 +37,7 @@ public class AddressSearchOrchestrator {
      * @param outcome Esito della ricerca asincrona
      */
     public void resume(AddressSearchContext ctx, DigitalAddressSourceInt asyncSource, SourceSearchOutcome outcome) {
-        List<DigitalAddressSourceInt> sources = configResolver.resolveSources(ctx.channel(), ctx.sentAt());
+        List<DigitalAddressSourceInt> sources = configResolver.resolveSources(ctx.channel(), ctx.campaign());
         progressor.resumeAfterAsyncOutcome(ctx, asyncSource, outcome, sources);
     }
 }

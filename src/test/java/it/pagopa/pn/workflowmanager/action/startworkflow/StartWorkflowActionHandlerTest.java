@@ -5,11 +5,13 @@ import it.pagopa.pn.workflowmanager.action.searchaddress.AddressSearchOrchestrat
 import it.pagopa.pn.workflowmanager.action.utils.ChannelSenderUtils;
 import it.pagopa.pn.workflowmanager.dto.action.details.StartWorkflowDetails;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationRecipientInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationSenderInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.RecipientTypeInt;
 import it.pagopa.pn.workflowmanager.service.NotificationService;
+import it.pagopa.pn.workflowmanager.service.CampaignService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -39,6 +41,8 @@ class StartWorkflowActionHandlerTest {
     private AddressSearchOrchestrator addressSearchOrchestrator;
     @Mock
     private ChannelSenderUtils channelSenderUtils;
+    @Mock
+    private CampaignService campaignService;
 
     private StartWorkflowActionHandler handler;
 
@@ -52,7 +56,8 @@ class StartWorkflowActionHandlerTest {
     void setup() {
         handler = new StartWorkflowActionHandler(
                 notificationService,
-                addressSearchOrchestrator
+                addressSearchOrchestrator,
+                campaignService
         );
     }
 
@@ -61,8 +66,10 @@ class StartWorkflowActionHandlerTest {
         // Arrange
         StartWorkflowDetails details = createStartWorkflowDetails();
         NotificationInt notification = createMockNotification();
+        Campaign campaign = Campaign.builder().campaignId("CAMPAIGN-001").build();
 
         when(notificationService.getInformalNotificationByIun(TEST_IUN)).thenReturn(notification);
+        when(campaignService.getCampaignByCampaignIdAndSenderId("CAMPAIGN-001", TEST_PA_ID)).thenReturn(campaign);
 
         // Act
         handler.startWorkflowAction(TEST_IUN, TEST_REC_INDEX, details);
@@ -92,6 +99,7 @@ class StartWorkflowActionHandlerTest {
                 .sender(sender)
                 .recipients(List.of(recipient))
                 .sentAt(TEST_SENT_AT)
+                .campaignId("CAMPAIGN-001")
                 .build();
     }
 }

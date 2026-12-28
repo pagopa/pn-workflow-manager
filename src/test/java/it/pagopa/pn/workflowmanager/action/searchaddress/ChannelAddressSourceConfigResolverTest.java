@@ -1,216 +1,94 @@
 package it.pagopa.pn.workflowmanager.action.searchaddress;
 
-import it.pagopa.pn.workflowmanager.action.searchaddress.dto.SourceChannelKey;
-import it.pagopa.pn.workflowmanager.action.searchaddress.dto.SourceSearchOutcome;
-import it.pagopa.pn.workflowmanager.action.searchaddress.strategy.PlatformPecAddressSearchStrategy;
-import it.pagopa.pn.workflowmanager.action.searchaddress.strategy.SyncAddressSearchStrategy;
 import it.pagopa.pn.workflowmanager.dto.address.DigitalAddressSourceInt;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
 import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
-import it.pagopa.pn.workflowmanager.service.AddressBookService;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.DigitalAddressSearchConfiguration;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.Instant;
 import java.util.List;
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
-@ExtendWith(MockitoExtension.class)
 class ChannelAddressSourceConfigResolverTest {
-    
-    @Mock
-    AddressSearchRegistry addressSearchRegistry;
-    @Mock
-    AddressBookService addressBookService;
+
+    private final ChannelAddressSourceConfigResolver resolver = new ChannelAddressSourceConfigResolver();
 
     @Test
-    void validateRulesThrowsWhenPecIsNull() {
-        SearchDigitalDomicileParameterConsumer parameterConsumer = mockConsumer(
-                config("2024-01-01T00:00:00Z", null, List.of(), List.of())
+    void resolveSourcesReturnsConfiguredPecSources() {
+        Campaign campaign = campaign(
+                DigitalAddressSearchConfiguration.builder()
+                        .pec(List.of(DigitalAddressSourceInt.PLATFORM, DigitalAddressSourceInt.SPECIAL))
+                        .sms(List.of(DigitalAddressSourceInt.SPECIAL))
+                        .email(List.of(DigitalAddressSourceInt.GENERAL))
+                        .build()
         );
 
-        ChannelAddressSourceConfigResolver resolver = new ChannelAddressSourceConfigResolver(parameterConsumer, addressSearchRegistry);
-
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, resolver::validateRules);
-
-        assertThat(exception.getMessage())
-                .isEqualTo("Search digital domicile configuration has null pec sources for validFrom 2024-01-01T00:00:00Z");
+        assertThat(resolver.resolveSources(ChannelType.PEC, campaign))
+                .containsExactly(DigitalAddressSourceInt.PLATFORM, DigitalAddressSourceInt.SPECIAL);
     }
 
     @Test
-    void validateRulesThrowsWhenTwoConfigsHaveSameValidFrom() {
-        SearchDigitalDomicileParameterConsumer parameterConsumer = mockConsumer(
-                config("2024-01-01T00:00:00Z", List.of(DigitalAddressSourceInt.PLATFORM), List.of(), List.of()),
-                config("2024-01-01T00:00:00Z", List.of(DigitalAddressSourceInt.SPECIAL), List.of(), List.of())
+    void resolveSourcesReturnsConfiguredSmsSources() {
+        Campaign campaign = campaign(
+                DigitalAddressSearchConfiguration.builder()
+                        .pec(List.of())
+                        .sms(List.of(DigitalAddressSourceInt.SPECIAL))
+                        .email(List.of())
+                        .build()
         );
 
-        when(addressSearchRegistry.find(any(), any())).thenReturn(new PlatformPecAddressSearchStrategy(addressBookService));
-
-        ChannelAddressSourceConfigResolver resolver = new ChannelAddressSourceConfigResolver(parameterConsumer, addressSearchRegistry);
-
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, resolver::validateRules);
-
-        assertThat(exception.getMessage())
-                .isEqualTo("Multiple search digital domicile configurations have the same validFrom 2024-01-01T00:00:00Z");
+        assertThat(resolver.resolveSources(ChannelType.SMS, campaign))
+                .containsExactly(DigitalAddressSourceInt.SPECIAL);
     }
 
     @Test
-    void validateRulesThrowsWhenChannelHasDuplicateSource() {
-        SearchDigitalDomicileParameterConsumer parameterConsumer = mockConsumer(
-                config("2024-01-01T00:00:00Z", List.of(DigitalAddressSourceInt.SPECIAL, DigitalAddressSourceInt.SPECIAL), List.of(), List.of())
+    void resolveSourcesReturnsConfiguredEmailSources() {
+        Campaign campaign = campaign(
+                DigitalAddressSearchConfiguration.builder()
+                        .pec(List.of())
+                        .sms(List.of())
+                        .email(List.of(DigitalAddressSourceInt.GENERAL))
+                        .build()
         );
 
-        when(addressSearchRegistry.find(any(), any())).thenReturn(new PlatformPecAddressSearchStrategy(addressBookService));
-
-        ChannelAddressSourceConfigResolver resolver = new ChannelAddressSourceConfigResolver(parameterConsumer, addressSearchRegistry);
-
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, resolver::validateRules);
-
-        assertThat(exception.getMessage())
-                .isEqualTo("Channel PEC has duplicated source SPECIAL for validFrom 2024-01-01T00:00:00Z");
-    }
-
-    @Test
-    void validateRulesThrowsWhenChannelHasUnsupportedSource() {
-        SearchDigitalDomicileParameterConsumer parameterConsumer = mockConsumer(
-                config("2024-01-01T00:00:00Z", List.of(), List.of(), List.of(DigitalAddressSourceInt.GENERAL))
-        );
-
-        when(addressSearchRegistry.find(any(), any())).thenReturn(null);
-
-        ChannelAddressSourceConfigResolver resolver = new ChannelAddressSourceConfigResolver(parameterConsumer, addressSearchRegistry);
-
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, resolver::validateRules);
-
-        assertThat(exception.getMessage())
-                .isEqualTo("Channel EMAIL has unsupported source GENERAL for validFrom 2024-01-01T00:00:00Z");
-    }
-
-    @Test
-    void validateRulesDoesNotThrowWhenRulesAreValid() {
-        SearchDigitalDomicileParameterConsumer parameterConsumer = mockConsumer(
-                config("2024-01-01T00:00:00Z", List.of(DigitalAddressSourceInt.PLATFORM), List.of(), List.of()),
-                config("2024-02-01T00:00:00Z", List.of(DigitalAddressSourceInt.GENERAL), List.of(), List.of(DigitalAddressSourceInt.SPECIAL))
-        );
-
-        when(addressSearchRegistry.find(any(), any())).thenReturn(new PlatformPecAddressSearchStrategy(addressBookService));
-
-        ChannelAddressSourceConfigResolver resolver = new ChannelAddressSourceConfigResolver(parameterConsumer, addressSearchRegistry);
-
-        assertDoesNotThrow(resolver::validateRules);
-    }
-
-    @Test
-    void validateRulesDoesNotThrowWhenConfiguredSourcesAreSupported() {
-        SearchDigitalDomicileParameterConsumer parameterConsumer = mockConsumer(
-                config("2024-01-01T00:00:00Z",
-                        List.of(DigitalAddressSourceInt.PLATFORM, DigitalAddressSourceInt.SPECIAL, DigitalAddressSourceInt.GENERAL),
-                        List.of(DigitalAddressSourceInt.PLATFORM, DigitalAddressSourceInt.SPECIAL),
-                        List.of(DigitalAddressSourceInt.PLATFORM, DigitalAddressSourceInt.SPECIAL))
-        );
-
-        when(addressSearchRegistry.find(any(), any())).thenReturn(new PlatformPecAddressSearchStrategy(addressBookService));
-
-        ChannelAddressSourceConfigResolver resolver = new ChannelAddressSourceConfigResolver(parameterConsumer, addressSearchRegistry);
-
-        assertDoesNotThrow(resolver::validateRules);
-    }
-
-    @Test
-    void resolveSourcesReturnsLatestRuleBeforeSentAt() {
-        SearchDigitalDomicileParameterConsumer parameterConsumer = mockConsumer(
-                config("2024-01-01T00:00:00Z", List.of(DigitalAddressSourceInt.PLATFORM), List.of(), List.of(DigitalAddressSourceInt.PLATFORM)),
-                config("2024-02-01T00:00:00Z", List.of(DigitalAddressSourceInt.SPECIAL), List.of(), List.of(DigitalAddressSourceInt.SPECIAL)),
-                config("2024-03-01T00:00:00Z", List.of(DigitalAddressSourceInt.GENERAL), List.of(), List.of())
-        );
-
-        ChannelAddressSourceConfigResolver resolver = new ChannelAddressSourceConfigResolver(parameterConsumer, addressSearchRegistry);
-
-        List<DigitalAddressSourceInt> sources = resolver.resolveSources(ChannelType.EMAIL, Instant.parse("2024-02-15T00:00:00Z"));
-
-        assertThat(sources).isEqualTo(List.of(DigitalAddressSourceInt.SPECIAL));
-    }
-
-    @Test
-    void resolveSourcesReturnsEmptyWhenNoRuleMatchesSentAt() {
-        SearchDigitalDomicileParameterConsumer parameterConsumer = mockConsumer(
-                config("2024-02-01T00:00:00Z", List.of(DigitalAddressSourceInt.SPECIAL), List.of(), List.of())
-        );
-
-        ChannelAddressSourceConfigResolver resolver = new ChannelAddressSourceConfigResolver(parameterConsumer, addressSearchRegistry);
-
-        List<DigitalAddressSourceInt> sources = resolver.resolveSources(ChannelType.PEC, Instant.parse("2024-01-15T00:00:00Z"));
-
-        assertThat(sources).isEqualTo(List.of(DigitalAddressSourceInt.SPECIAL));
+        assertThat(resolver.resolveSources(ChannelType.EMAIL, campaign))
+                .containsExactly(DigitalAddressSourceInt.GENERAL);
     }
 
     @Test
     void resolveSourcesReturnsEmptyListForUnsupportedChannel() {
-        SearchDigitalDomicileParameterConsumer parameterConsumer = mockConsumer(
-                config("2024-01-01T00:00:00Z", List.of(DigitalAddressSourceInt.PLATFORM), List.of(DigitalAddressSourceInt.SPECIAL), List.of(DigitalAddressSourceInt.GENERAL))
-        );
+        Campaign campaign = campaign(DigitalAddressSearchConfiguration.builder()
+                .pec(List.of(DigitalAddressSourceInt.PLATFORM))
+                .sms(List.of(DigitalAddressSourceInt.SPECIAL))
+                .email(List.of(DigitalAddressSourceInt.GENERAL))
+                .build());
 
-        ChannelAddressSourceConfigResolver resolver = new ChannelAddressSourceConfigResolver(parameterConsumer, addressSearchRegistry);
-
-        List<DigitalAddressSourceInt> sources = resolver.resolveSources(ChannelType.IO, Instant.parse("2024-02-15T00:00:00Z"));
-
-        assertThat(sources).isEqualTo(List.of());
+        assertThat(resolver.resolveSources(ChannelType.IO, campaign)).isEmpty();
     }
 
-    private static SearchDigitalDomicileParameterConsumer mockConsumer(SearchDigitalDomicileConfig... configs) {
-        SearchDigitalDomicileParameterConsumer parameterConsumer = mock(SearchDigitalDomicileParameterConsumer.class);
-        when(parameterConsumer.getSearchDigitalDomicileConfigs()).thenReturn(List.of(configs));
-        return parameterConsumer;
+    @Test
+    void resolveSourcesThrowsWhenCampaignConfigurationIsMissing() {
+        Campaign campaign = Campaign.builder().build();
+
+        assertThatNullPointerException()
+                .isThrownBy(() -> resolver.resolveSources(ChannelType.PEC, campaign))
+                .withMessage("digitalAddressSearchConfiguration cannot be empty");
     }
 
-/*    private static List<AddressSearchStrategy> addressSearchRegistry {
-        return List.of(
-                new TestSyncStrategy(Set.of(
-                        new SourceChannelKey(DigitalAddressSourceInt.PLATFORM, ChannelType.PEC),
-                        new SourceChannelKey(DigitalAddressSourceInt.PLATFORM, ChannelType.SMS),
-                        new SourceChannelKey(DigitalAddressSourceInt.PLATFORM, ChannelType.EMAIL)
-                )),
-                new TestSyncStrategy(Set.of(
-                        new SourceChannelKey(DigitalAddressSourceInt.SPECIAL, ChannelType.PEC),
-                        new SourceChannelKey(DigitalAddressSourceInt.SPECIAL, ChannelType.SMS),
-                        new SourceChannelKey(DigitalAddressSourceInt.SPECIAL, ChannelType.EMAIL)
-                )),
-                new TestSyncStrategy(Set.of(
-                        new SourceChannelKey(DigitalAddressSourceInt.GENERAL, ChannelType.PEC)
-                ))
-        );
-    }*/
+    @Test
+    void resolveSourcesThrowsWhenChannelConfigurationIsMissing() {
+        Campaign campaign = campaign(DigitalAddressSearchConfiguration.builder().build());
 
-    private static SearchDigitalDomicileConfig config(String validFrom,
-                                                      List<DigitalAddressSourceInt> pec,
-                                                      List<DigitalAddressSourceInt> sms,
-                                                      List<DigitalAddressSourceInt> email) {
-        return new SearchDigitalDomicileConfig(Instant.parse(validFrom), pec, sms, email);
+        assertThatNullPointerException()
+                .isThrownBy(() -> resolver.resolveSources(ChannelType.PEC, campaign));
     }
 
-    private static final class TestSyncStrategy implements SyncAddressSearchStrategy {
-        private final Set<SourceChannelKey> supportedKeys;
-
-        private TestSyncStrategy(Set<SourceChannelKey> supportedKeys) {
-            this.supportedKeys = supportedKeys;
-        }
-
-        @Override
-        public Set<SourceChannelKey> supportedKeys() {
-            return supportedKeys;
-        }
-
-        @Override
-        public SourceSearchOutcome search(AddressSearchContext context) {
-            throw new UnsupportedOperationException("Not needed for this test");
-        }
+    private static Campaign campaign(DigitalAddressSearchConfiguration configuration) {
+        return Campaign.builder()
+                .campaignId("CAMPAIGN-001")
+                .digitalAddressSearchConfiguration(configuration)
+                .build();
     }
 }
