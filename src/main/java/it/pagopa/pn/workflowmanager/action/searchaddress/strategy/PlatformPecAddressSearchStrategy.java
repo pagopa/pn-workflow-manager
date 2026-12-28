@@ -35,6 +35,7 @@ public class PlatformPecAddressSearchStrategy implements SyncAddressSearchStrate
         String recipientId = context.notification().getRecipients().get(context.recipientIndex()).getInternalId();
         String senderId = context.notification().getSender().getPaId();
         String cxId = context.notification().getRecipients().get(context.recipientIndex()).getRecipientType().getValue();
+        boolean sercqEnabled = context.campaign().getDigitalAddressSearchConfiguration().isSercqEnabled();
 
         log.info("Starting PLATFORM PEC address search - iun={} recipientIndex={} senderId={} recipientId={}",
                 context.notification().getIun(), context.recipientIndex(), senderId, recipientId);
@@ -46,22 +47,47 @@ public class PlatformPecAddressSearchStrategy implements SyncAddressSearchStrate
             return SourceSearchOutcome.tosNotAccepted(DigitalAddressSourceInt.PLATFORM);
         }
 
-        return getPlatformAddresses(recipientId, senderId, mandatoryConsentsAccepted);
+        return getPlatformAddresses(recipientId, senderId, mandatoryConsentsAccepted, sercqEnabled);
     }
 
-    public SourceSearchOutcome getPlatformAddresses(String recipientId, String senderId, Boolean mandatoryConsentsAccepted) {
+    protected SourceSearchOutcome getPlatformAddresses(String recipientId, String senderId, Boolean mandatoryConsentsAccepted, boolean sercqEnabled) {
         Optional<LegalDigitalAddressInt> optLegalDigitalAddress = addressBookService.getPlatformAddresses(recipientId, senderId);
 
         log.info("GetLegalAddress OK - senderId={}", senderId);
 
-        if(optLegalDigitalAddress.isEmpty()) {
+        if (optLegalDigitalAddress.isEmpty()) {
             log.debug("PLATFORM PEC address not found - senderId={} recipientId={} consentsAccepted={}", senderId, recipientId, mandatoryConsentsAccepted);
             return SourceSearchOutcome.notFound(DigitalAddressSourceInt.PLATFORM, mandatoryConsentsAccepted);
         }
 
-        LegalDigitalAddressInt legalDigitalAddress = optLegalDigitalAddress.get();
-        InformalDigitalAddressInt informalDigitalAddress = AddressMapper.externalToInternal(legalDigitalAddress);
-        log.info("PLATFORM PEC address found - senderId={} recipientId={} type={} consentsAccepted={}", senderId, recipientId, informalDigitalAddress.getType(), mandatoryConsentsAccepted);
-        return SourceSearchOutcome.found(DigitalAddressSourceInt.PLATFORM, informalDigitalAddress, mandatoryConsentsAccepted);
+        return handleLegalAddress(optLegalDigitalAddress.get(), senderId, recipientId, mandatoryConsentsAccepted, sercqEnabled);
+    }
+
+    private SourceSearchOutcome handleLegalAddress(LegalDigitalAddressInt legalAddress, String senderId, String recipientId, Boolean mandatoryConsentsAccepted, boolean sercqEnabled) {
+        return switch (legalAddress.getType()) {
+            case PEC -> handlePecAddress(legalAddress, senderId, recipientId, mandatoryConsentsAccepted);
+            case SERCQ -> handleSercqAddress(legalAddress, senderId, recipientId, mandatoryConsentsAccepted, sercqEnabled);
+        };
+    }
+
+    private SourceSearchOutcome handleSercqAddress(LegalDigitalAddressInt legalAddress, String senderId, String recipientId, Boolean mandatoryConsentsAccepted, boolean sercqEnabled) {
+        if (!sercqEnabled) {
+            log.debug("PLATFORM SERCQ address ignored because SERCQ is disabled - senderId={} recipientId={}", senderId, recipientId);
+            return SourceSearchOutcome.notFound(DigitalAddressSourceInt.PLATFORM, mandatoryConsentsAccepted);
+        }
+
+        return foundPlatformAddress(legalAddress, senderId, recipientId, mandatoryConsentsAccepted);
+    }
+
+    private SourceSearchOutcome handlePecAddress(LegalDigitalAddressInt legalAddress, String senderId, String recipientId, Boolean mandatoryConsentsAccepted) {
+        return foundPlatformAddress(legalAddress, senderId, recipientId, mandatoryConsentsAccepted);
+    }
+
+    private SourceSearchOutcome foundPlatformAddress(LegalDigitalAddressInt legalAddress, String senderId, String recipientId, Boolean mandatoryConsentsAccepted) {
+        InformalDigitalAddressInt informalAddress = AddressMapper.externalToInternal(legalAddress);
+
+        log.info("PLATFORM {} address found - senderId={} recipientId={} type={} consentsAccepted={}", legalAddress.getType(), senderId, recipientId, informalAddress.getType(), mandatoryConsentsAccepted);
+
+        return SourceSearchOutcome.found(DigitalAddressSourceInt.PLATFORM, informalAddress, mandatoryConsentsAccepted);
     }
 }

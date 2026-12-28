@@ -4,6 +4,9 @@ import it.pagopa.pn.workflowmanager.action.searchaddress.AddressSearchContext;
 import it.pagopa.pn.workflowmanager.action.searchaddress.dto.SourceSearchOutcome;
 import it.pagopa.pn.workflowmanager.dto.address.InformalDigitalAddressInt;
 import it.pagopa.pn.workflowmanager.dto.address.LegalDigitalAddressInt;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.Campaign;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType;
+import it.pagopa.pn.workflowmanager.dto.ext.campaign.DigitalAddressSearchConfiguration;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationRecipientInt;
 import it.pagopa.pn.workflowmanager.dto.ext.delivery.notification.NotificationSenderInt;
@@ -72,7 +75,41 @@ class PlatformPecAddressSearchStrategyTest {
         assertEquals(InformalDigitalAddressInt.INFORMAL_DIGITAL_ADDRESS_TYPE.PEC, outcome.address().getType());
     }
 
+    @Test
+    void shouldReturnNotFoundWhenSercqAddressExistsButSercqDisabled() {
+        AddressSearchContext context = buildContext(false);
+        when(addressBookService.getPlatformAddresses(any(), any())).thenReturn(Optional.of(
+                LegalDigitalAddressInt.builder().type(LegalDigitalAddressInt.LEGAL_DIGITAL_ADDRESS_TYPE.SERCQ).build()
+        ));
+        when(addressBookService.areMandatoryConsentsAccepted(any(), any())).thenReturn(true);
+
+        SourceSearchOutcome outcome = strategy.search(context);
+
+        assertFalse(outcome.found());
+        assertTrue(outcome.tosAccepted());
+        assertNull(outcome.address());
+    }
+
+    @Test
+    void shouldReturnFoundWhenSercqAddressExistsAndSercqEnabled() {
+        AddressSearchContext context = buildContext(true);
+        when(addressBookService.getPlatformAddresses(any(), any())).thenReturn(Optional.of(
+                LegalDigitalAddressInt.builder().type(LegalDigitalAddressInt.LEGAL_DIGITAL_ADDRESS_TYPE.SERCQ).build()
+        ));
+        when(addressBookService.areMandatoryConsentsAccepted(any(), any())).thenReturn(true);
+
+        SourceSearchOutcome outcome = strategy.search(context);
+
+        assertTrue(outcome.found());
+        assertTrue(outcome.tosAccepted());
+        assertEquals(InformalDigitalAddressInt.INFORMAL_DIGITAL_ADDRESS_TYPE.SERCQ, outcome.address().getType());
+    }
+
     private AddressSearchContext buildContext() {
+        return buildContext(false);
+    }
+
+    private AddressSearchContext buildContext(boolean sercqEnabled) {
         NotificationRecipientInt recipient = NotificationRecipientInt.builder()
                 .internalId("PID")
                 .recipientType(RecipientTypeInt.PF)
@@ -83,7 +120,10 @@ class PlatformPecAddressSearchStrategyTest {
                 .sender(NotificationSenderInt.builder().paId("PA").build())
                 .recipients(List.of(recipient))
                 .build();
-        return new AddressSearchContext(it.pagopa.pn.workflowmanager.dto.ext.campaign.ChannelType.PEC, Instant.now(), notification, 0, 0);
+        Campaign campaign = Campaign.builder()
+                .digitalAddressSearchConfiguration(DigitalAddressSearchConfiguration.builder().sercqEnabled(sercqEnabled).build())
+                .build();
+        return new AddressSearchContext(ChannelType.PEC, Instant.now(), notification, 0, 0, campaign);
     }
 
 }
